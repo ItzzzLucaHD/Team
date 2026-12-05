@@ -174,6 +174,10 @@ a.btn{text-decoration:none}
 .sz{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:2px 16px;width:100%;text-align:left;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:none;font:15px Inter,system-ui,sans-serif;color:var(--ink)}.sz:last-child{border-bottom:0}
 button.sz{cursor:pointer}button.sz:hover,button.sz:focus-visible{background:var(--tag)}.sz .snr{color:var(--mut);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.sz b{overflow-wrap:anywhere}.sz .pr{text-align:right;white-space:nowrap}.sz small{grid-column:2/-1;color:var(--mut)}
 @media(max-width:600px){.sz{grid-template-columns:1fr auto}.sz .snr{grid-column:1/-1}.sz small{grid-column:1/-1}}
+#s-dlg{width:min(760px,94vw);max-width:94vw;margin:auto}
+.vz{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:8px;margin-top:8px}.vz .btn{margin:0;min-width:44px;padding:0 12px}#s-var-neu{margin-top:10px;padding:0 16px}
+.svs{grid-column:2/-1;display:grid;grid-template-columns:max-content max-content 1fr;gap:4px 18px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:14px}.svs .pr{text-align:right}.svs .snr{color:var(--mut)}
+@media(max-width:600px){.vz{grid-template-columns:1fr 1fr auto}.vz input:first-child{grid-column:1/-1}.svs{grid-column:1/-1}}
 #kbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;background:var(--o,#F26522);color:#fff;border-radius:99px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px #0004;font-weight:600;max-width:calc(100% - 24px)}#kbar button{background:#fff;color:#1d1d1b;border:0;border-radius:99px;padding:0 16px;min-height:40px;font:inherit;cursor:pointer}#kbar[hidden],body.kunde footer .fbtn,body.kunde .intern{display:none}
 .fbtn{background:none;border:1px solid #ffffff40;color:var(--sub);border-radius:6px;padding:6px 12px;margin-left:12px;cursor:pointer;font:inherit;min-height:36px}
 @media(max-width:600px){.qrrow{grid-template-columns:1fr}.merk span{display:none}}
@@ -308,6 +312,8 @@ footer{background:var(--g);color:var(--sub);padding:22px 0;font-size:13px;border
   <label>Kategorie<input name="kategorie" autocomplete="off"></label>
   <label>Preis<input name="preis" autocomplete="off" placeholder="z. B. 24,90 € / m²"></label>
   <label class="full">Notiz<textarea name="notiz"></textarea></label>
+  <div class="full"><span class="lbl">Varianten, z. B. verschiedene Längen – jede mit eigener Artikelnummer und eigenem Preis</span><div id="s-var"></div>
+    <button type="button" class="btn ghost" id="s-var-neu"><svg class="i"><use href="#i-plus"/></svg>Variante hinzufügen</button></div>
   <p class="msg full" id="s-msg" aria-live="polite"></p>
   <div class="edit full actions"><button type="button" class="btn ghost" id="s-weg" hidden>Löschen</button><button type="button" class="btn ghost" id="s-abbr">Abbrechen</button><button class="btn" id="s-save">Speichern</button></div>
 </form></dialog>
@@ -607,7 +613,7 @@ show("home");render();
 // Artikelsuche: gesamtes Sortiment (Tabelle „sortiment“), lesen alle Mitarbeiter, ändern nur Admins
 const sortiment=()=>{
   const MAX=100,S=new Map();let nr=0,offen=null;
-  const zeile=r=>{const t=canEdit?"button":"div";return`<${t} class="sz"${canEdit?` type="button" data-sid="${esc(r.id)}"`:""}><span class="snr">${esc(r.nr||"–")}</span><b>${esc(r.name)}</b><span class="pr">${esc(r.preis||"")}</span>${r.hersteller||r.kategorie||r.notiz?`<small>${esc([r.hersteller,r.kategorie,r.notiz].filter(Boolean).join(" · "))}</small>`:""}</${t}>`};
+  const zeile=r=>{const t=canEdit?"button":"div";return`<${t} class="sz"${canEdit?` type="button" data-sid="${esc(r.id)}"`:""}><span class="snr">${esc(r.nr||(r.varianten?.length?r.varianten.length+" Varianten":"–"))}</span><b>${esc(r.name)}</b><span class="pr">${esc(r.preis||"")}</span>${r.hersteller||r.kategorie||r.notiz?`<small>${esc([r.hersteller,r.kategorie,r.notiz].filter(Boolean).join(" · "))}</small>`:""}${r.varianten?.length?`<span class="svs">${r.varianten.map(v=>`<b>${esc(v.bez||"–")}</b><span class="snr">${esc(v.nr||"")}</span><span class="pr">${esc(v.preis||"")}</span>`).join("")}</span>`:""}</${t}>`};
   const suchen=async()=>{const n=++nr,w=$("s-q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     let q=sb.from("sortiment").select("*",{count:"exact"}).order("name").limit(MAX);
     w.forEach(x=>q=q.ilike("suche",`%${x.replace(/[\\%_]/g,"\\$&")}%`));
@@ -620,7 +626,12 @@ const sortiment=()=>{
   $("suche").hidden=false;$("suche").onclick=()=>{if(view==="such")return goHome();show("such");scrollTo({top:0});suchen();$("s-q").focus()};
   if(!canEdit)return;
   const f=$("sform"),oeffnen=r=>{offen=r;f.reset();$("s-msg").textContent="";$("s-titel").textContent=r?"Artikel bearbeiten":"Artikel hinzufügen";
-    $("s-weg").hidden=!r;if(r)for(const k of ["nr","name","hersteller","kategorie","preis","notiz"])f[k].value=r[k]||"";$("s-dlg").showModal()};
+    $("s-weg").hidden=!r;if(r)for(const k of ["nr","name","hersteller","kategorie","preis","notiz"])f[k].value=r[k]||"";
+    $("s-var").innerHTML="";(r?.varianten||[]).forEach(variante);$("s-dlg").showModal()};
+  const variante=(v={})=>{const z=document.createElement("div");z.className="vz";
+    z.innerHTML=`<input data-k="bez" placeholder="Variante, z. B. 1 m" aria-label="Variante" autocomplete="off"><input data-k="nr" placeholder="Artikelnummer" aria-label="Artikelnummer der Variante" autocomplete="off"><input data-k="preis" placeholder="Preis" aria-label="Preis der Variante" autocomplete="off"><button type="button" class="btn ghost" aria-label="Variante entfernen">${ic("x")}</button>`;
+    z.querySelectorAll("input").forEach(i=>i.value=v[i.dataset.k]||"");z.querySelector("button").onclick=()=>z.remove();$("s-var").append(z);return z};
+  $("s-var-neu").onclick=()=>variante().querySelector("input").focus();
   $("s-neu").hidden=false;$("s-neu").onclick=()=>oeffnen(null);
   $("s-liste").addEventListener("click",e=>{const b=e.target.closest("[data-sid]");if(b)oeffnen(S.get(b.dataset.sid))});
   $("s-abbr").onclick=()=>$("s-dlg").close();
@@ -628,6 +639,7 @@ const sortiment=()=>{
     if(error){$("s-msg").textContent="Speichern hat nicht geklappt: "+error.message;return}$("s-dlg").close();suchen()};
   f.onsubmit=async e=>{e.preventDefault();const d={geaendert:new Date().toISOString()};
     for(const k of ["nr","name","hersteller","kategorie","preis","notiz"])d[k]=f[k].value.trim()||null;
+    d.varianten=[...$("s-var").children].map(z=>Object.fromEntries([...z.querySelectorAll("input")].map(i=>[i.dataset.k,i.value.trim()]).filter(([,w])=>w))).filter(v=>Object.keys(v).length);
     if(!d.name){$("s-msg").textContent="Bitte eine Bezeichnung eingeben.";return}
     $("s-save").disabled=true;$("s-msg").textContent="Wird gespeichert …";
     fertig(offen?await sb.from("sortiment").update(d).eq("id",offen.id):await sb.from("sortiment").insert(d))};
