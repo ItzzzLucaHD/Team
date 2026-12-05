@@ -696,7 +696,8 @@ const note=t=>{$("note").hidden=!t;$("note").textContent=t||""};
   if(!session){document.body.classList.add("locked");$("lcancel").hidden=true;$("lmsg").textContent="";
     $("login-dlg").addEventListener("cancel",e=>e.preventDefault());$("login-dlg").showModal();return}
   // Erste Anmeldung mit Startpasswort: erst eigenes Passwort festlegen, vorher nichts zeigen
-  if(session.user.app_metadata?.pw_wechseln){document.body.classList.add("locked");
+  // Die gespeicherte Sitzung kann veraltet sein – den aktuellen Stand beim Server nachfragen
+  if(session.user.app_metadata?.pw_wechseln&&(await sb.auth.getUser()).data.user?.app_metadata?.pw_wechseln){document.body.classList.add("locked");
     $("pw-dlg").addEventListener("cancel",e=>e.preventDefault());$("pw-dlg").showModal();
     $("plogout").onclick=async()=>{await sb.auth.signOut();location.reload()};
     $("pform").onsubmit=async e=>{e.preventDefault();const f=$("pform");
@@ -704,7 +705,7 @@ const note=t=>{$("note").hidden=!t;$("note").textContent=t||""};
       $("psave").disabled=true;$("pmsg").textContent="Wird gespeichert …";
       const {error}=await sb.functions.invoke("nutzer",{body:{aktion:"eigenes_passwort",passwort:f.pw.value}});
       if(error){$("psave").disabled=false;$("pmsg").textContent=(await error.context?.json?.().catch(()=>null))?.fehler||"Speichern fehlgeschlagen.";return}
-      await sb.auth.refreshSession();location.reload()};
+      await sb.auth.refreshSession().catch(()=>{});location.reload()};
     return}
   const user=await claude.use("user");
   // Kundenansicht: Seite ohne Bearbeiten- und Mitarbeiter-Knöpfe, bis „Beenden“ (gilt nur in diesem Tab)
