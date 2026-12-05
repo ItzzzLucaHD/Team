@@ -315,8 +315,9 @@ footer{background:var(--g);color:var(--sub);padding:22px 0;font-size:13px;border
 <dialog id="s-dlg"><form class="art" id="sform"><h2 id="s-titel">Artikel hinzufügen</h2>
   <label>Artikelnummer<input name="nr" autocomplete="off"></label>
   <label>Bezeichnung *<input name="name" required autocomplete="off"></label>
-  <label>Hersteller<input name="hersteller" autocomplete="off"></label>
-  <label>Kategorie<input name="kategorie" autocomplete="off"></label>
+  <label>Hersteller<input name="hersteller" list="s-dl-hersteller" autocomplete="off" placeholder="auswählen oder neu eintippen"></label>
+  <label>Kategorie<input name="kategorie" list="s-dl-kategorie" autocomplete="off" placeholder="auswählen oder neu eintippen"></label>
+  <datalist id="s-dl-hersteller"></datalist><datalist id="s-dl-kategorie"></datalist>
   <label>Preis<input name="preis" autocomplete="off" placeholder="z. B. 24,90 € / m²"></label>
   <label class="full">Notiz<textarea name="notiz"></textarea></label>
   <div class="full sbf"><img id="s-bild-vor" alt="Vorschau des Bildes" hidden><label>Bild<input type="file" name="bild" accept="image/*"></label><button type="button" class="btn ghost" id="s-bild-weg" hidden>Bild entfernen</button></div>
@@ -647,7 +648,10 @@ const sortiment=()=>{
   const f=$("sform"),vorschau=id=>{$("s-bild-vor").hidden=!id;$("s-bild-weg").hidden=!id;if(id)$("s-bild-vor").src=id.startsWith("blob:")?id:BILD(id)};
   const oeffnen=r=>{offen=r;bildWeg=false;f.reset();$("s-msg").textContent="";$("s-titel").textContent=r?"Artikel bearbeiten":"Artikel hinzufügen";
     $("s-weg").hidden=!r;if(r)for(const k of ["nr","name","hersteller","kategorie","preis","notiz"])f[k].value=r[k]||"";
-    vorschau(r?.bild);$("s-var").innerHTML="";(r?.varianten||[]).forEach(variante);$("s-dlg").showModal()};
+    vorschau(r?.bild);$("s-var").innerHTML="";(r?.varianten||[]).forEach(variante);$("s-dlg").showModal();
+    // Auswahllisten mit allen schon benutzten Herstellern und Kategorien füllen
+    sb.from("sortiment_werte").select("feld,wert").order("wert").then(({data})=>{if(data)for(const k of ["hersteller","kategorie"])
+      $("s-dl-"+k).innerHTML=data.filter(x=>x.feld===k).map(x=>`<option value="${esc(x.wert)}">`).join("")})};
   f.bild.onchange=()=>{const d=f.bild.files[0];if(d){bildWeg=false;vorschau(URL.createObjectURL(d))}};
   $("s-bild-weg").onclick=()=>{bildWeg=true;f.bild.value="";vorschau(null)};
   const variante=(v={})=>{const z=document.createElement("div");z.className="vz";
