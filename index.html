@@ -168,6 +168,12 @@ form.art textarea{min-height:80px}
 .contact a{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;min-height:44px;overflow-wrap:anywhere}
 .contact a:hover{border-color:var(--lime)}.contact a .i{color:var(--lime)}
 a.btn{text-decoration:none}
+.such{background:var(--g);color:#fff;padding:clamp(28px,5vw,56px) 0 24px}.such h1{font:800 clamp(36px,6vw,64px)/.95 var(--head);text-transform:uppercase;margin:0 0 8px}.such p{margin:0;color:var(--sub)}
+.sbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}.sbar input{flex:1 1 280px;width:auto;min-height:52px;font-size:17px}.sbar .btn{margin:0;padding:0 18px;min-height:52px;background:var(--o)}
+#s-main{padding-top:20px;padding-bottom:60px}.sliste{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:12px;overflow:hidden}.sliste:empty{display:none}
+.sz{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:2px 16px;width:100%;text-align:left;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:none;font:15px Inter,system-ui,sans-serif;color:var(--ink)}.sz:last-child{border-bottom:0}
+button.sz{cursor:pointer}button.sz:hover,button.sz:focus-visible{background:var(--tag)}.sz .snr{color:var(--mut);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.sz b{overflow-wrap:anywhere}.sz .pr{text-align:right;white-space:nowrap}.sz small{grid-column:2/-1;color:var(--mut)}
+@media(max-width:600px){.sz{grid-template-columns:1fr auto}.sz .snr{grid-column:1/-1}.sz small{grid-column:1/-1}}
 #kbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;background:var(--o,#F26522);color:#fff;border-radius:99px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px #0004;font-weight:600;max-width:calc(100% - 24px)}#kbar button{background:#fff;color:#1d1d1b;border:0;border-radius:99px;padding:0 16px;min-height:40px;font:inherit;cursor:pointer}#kbar[hidden],body.kunde footer .fbtn,body.kunde .intern{display:none}
 .fbtn{background:none;border:1px solid #ffffff40;color:var(--sub);border-radius:6px;padding:6px 12px;margin-left:12px;cursor:pointer;font:inherit;min-height:36px}
 @media(max-width:600px){.qrrow{grid-template-columns:1fr}.merk span{display:none}}
@@ -221,12 +227,15 @@ footer{background:var(--g);color:var(--sub);padding:22px 0;font-size:13px;border
 <symbol id="i-eye2" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></symbol>
 <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5"/></symbol>
 </defs></svg>
-<header><div class="wrap"><button class="logo" id="logo" aria-label="Zur Startseite">team</button><div class="hbtns"><button class="merk" id="d3"><svg class="i"><use href="#i-cube"/></svg><span>3D-Ausstellung</span></button><button class="merk" id="merk" aria-pressed="false"><svg class="i"><use href="#i-heart"/></svg><span>Merkliste</span><b id="mcount">0</b></button></div></div></header>
+<header><div class="wrap"><button class="logo" id="logo" aria-label="Zur Startseite">team</button><div class="hbtns"><button class="merk" id="suche" aria-pressed="false" hidden><svg class="i"><use href="#i-hash"/></svg><span>Artikelsuche</span></button><button class="merk" id="d3"><svg class="i"><use href="#i-cube"/></svg><span>3D-Ausstellung</span></button><button class="merk" id="merk" aria-pressed="false"><svg class="i"><use href="#i-heart"/></svg><span>Merkliste</span><b id="mcount">0</b></button></div></div></header>
 <div class="stripe" aria-hidden="true"></div>
 <nav class="tabs" aria-label="Bereiche"><div class="wrap" id="tabs"></div></nav>
 <section class="home" id="home" hidden><div class="wrap"><h1>Willkommen in unserer Ausstellung</h1><p>Fliesen, Zäune, Dach und mehr – zum Anfassen bei team baucenter Eggebek.</p><div class="tiles" id="tiles"></div>
 <button class="btn cta" id="d3b" style="margin:20px 10px 0 0;padding:0 22px;font:800 18px var(--head);text-transform:uppercase"><svg class="i"><use href="#i-cube"/></svg>3D-Rundgang starten</button><button class="btn add" id="new2" hidden><svg class="i"><use href="#i-plus"/></svg>Artikel anlegen</button></div></section>
 <section class="hero" id="hero"><span class="wm" id="wm" aria-hidden="true"></span><div class="wrap"><small>ALLE STANDORTE</small><h1 id="title"></h1><p id="sub"></p></div></section>
+<div id="such-v" hidden><section class="such"><div class="wrap"><h1>Artikelsuche</h1><p>Unser gesamtes Sortiment – nur für Mitarbeiter sichtbar.</p>
+  <div class="sbar"><input id="s-q" type="search" placeholder="Artikelnummer, Bezeichnung, Hersteller …" aria-label="Im Sortiment suchen" autocomplete="off"><button class="btn" id="s-neu" hidden><svg class="i"><use href="#i-plus"/></svg>Artikel hinzufügen</button></div></div></section>
+  <div class="wrap" id="s-main"><p class="count" id="s-count" aria-live="polite"></p><div class="sliste" id="s-liste"></div></div></div>
 <main class="wrap" id="cat">
   <div class="filters">
     <label>Lager<select id="f-lager"></select></label>
@@ -291,6 +300,16 @@ footer{background:var(--g);color:var(--sub);padding:22px 0;font-size:13px;border
   <label class="full">Passwort<input name="pw" type="password" autocomplete="current-password" required></label>
   <p class="msg full" id="lmsg" aria-live="polite"></p>
   <div class="edit full actions"><button type="button" class="btn ghost" id="lcancel">Abbrechen</button><button class="btn" id="lsave">Anmelden</button></div>
+</form></dialog>
+<dialog id="s-dlg"><form class="art" id="sform"><h2 id="s-titel">Artikel hinzufügen</h2>
+  <label>Artikelnummer<input name="nr" autocomplete="off"></label>
+  <label>Bezeichnung *<input name="name" required autocomplete="off"></label>
+  <label>Hersteller<input name="hersteller" autocomplete="off"></label>
+  <label>Kategorie<input name="kategorie" autocomplete="off"></label>
+  <label>Preis<input name="preis" autocomplete="off" placeholder="z. B. 24,90 € / m²"></label>
+  <label class="full">Notiz<textarea name="notiz"></textarea></label>
+  <p class="msg full" id="s-msg" aria-live="polite"></p>
+  <div class="edit full actions"><button type="button" class="btn ghost" id="s-weg" hidden>Löschen</button><button type="button" class="btn ghost" id="s-abbr">Abbrechen</button><button class="btn" id="s-save">Speichern</button></div>
 </form></dialog>
 <dialog id="pw-dlg"><form class="art" id="pform">
   <h2>Eigenes Passwort festlegen</h2>
@@ -390,7 +409,7 @@ const renderHome=()=>{
     :`<p>Hier sind bald unsere Ausstellungsstücke zu sehen.</p>`;
 };
 
-const show=v=>{view=v;$("home").hidden=v!=="home";$("hero").hidden=$("cat").hidden=v==="home";
+const show=v=>{view=v;$("home").hidden=v!=="home";$("hero").hidden=$("cat").hidden=v==="home"||v==="such";$("such-v").hidden=v!=="such";$("suche").setAttribute("aria-pressed",v==="such");
   document.querySelector(".filters").hidden=v==="fav";$("merk").setAttribute("aria-pressed",v==="fav");markTab();};
 const anim=()=>{$("hero").classList.remove("in");void $("hero").offsetWidth;$("hero").classList.add("in")};
 const setHero=(t,w,sub)=>{$("title").textContent=t;$("wm").textContent=w;$("wm").style.setProperty("--n",w.length);$("sub").textContent=sub;anim()};
@@ -585,6 +604,37 @@ $("mcount").textContent=FAV.size;
 renderTabs();
 show("home");render();
 
+// Artikelsuche: gesamtes Sortiment (Tabelle „sortiment“), lesen alle Mitarbeiter, ändern nur Admins
+const sortiment=()=>{
+  const MAX=100,S=new Map();let nr=0,offen=null;
+  const zeile=r=>{const t=canEdit?"button":"div";return`<${t} class="sz"${canEdit?` type="button" data-sid="${esc(r.id)}"`:""}><span class="snr">${esc(r.nr||"–")}</span><b>${esc(r.name)}</b><span class="pr">${esc(r.preis||"")}</span>${r.hersteller||r.kategorie||r.notiz?`<small>${esc([r.hersteller,r.kategorie,r.notiz].filter(Boolean).join(" · "))}</small>`:""}</${t}>`};
+  const suchen=async()=>{const n=++nr,w=$("s-q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let q=sb.from("sortiment").select("*",{count:"exact"}).order("name").limit(MAX);
+    w.forEach(x=>q=q.ilike("suche",`%${x.replace(/[\\%_]/g,"\\$&")}%`));
+    const {data,error,count}=await q;if(n!==nr)return;
+    if(error){$("s-count").textContent="Die Suche hat nicht geklappt. Bitte erneut versuchen.";return}
+    S.clear();data.forEach(r=>S.set(r.id,r));
+    $("s-count").textContent=count?`${count} Artikel`+(count>MAX?` – die ersten ${MAX} werden gezeigt, bitte genauer suchen`:""):w.length?"Nichts gefunden.":"Noch keine Artikel eingetragen.";
+    $("s-liste").innerHTML=data.map(zeile).join("")};
+  let t;$("s-q").addEventListener("input",()=>{clearTimeout(t);t=setTimeout(suchen,250)});
+  $("suche").hidden=false;$("suche").onclick=()=>{if(view==="such")return goHome();show("such");scrollTo({top:0});suchen();$("s-q").focus()};
+  if(!canEdit)return;
+  const f=$("sform"),oeffnen=r=>{offen=r;f.reset();$("s-msg").textContent="";$("s-titel").textContent=r?"Artikel bearbeiten":"Artikel hinzufügen";
+    $("s-weg").hidden=!r;if(r)for(const k of ["nr","name","hersteller","kategorie","preis","notiz"])f[k].value=r[k]||"";$("s-dlg").showModal()};
+  $("s-neu").hidden=false;$("s-neu").onclick=()=>oeffnen(null);
+  $("s-liste").addEventListener("click",e=>{const b=e.target.closest("[data-sid]");if(b)oeffnen(S.get(b.dataset.sid))});
+  $("s-abbr").onclick=()=>$("s-dlg").close();
+  const fertig=({error})=>{$("s-save").disabled=$("s-weg").disabled=false;
+    if(error){$("s-msg").textContent="Speichern hat nicht geklappt: "+error.message;return}$("s-dlg").close();suchen()};
+  f.onsubmit=async e=>{e.preventDefault();const d={geaendert:new Date().toISOString()};
+    for(const k of ["nr","name","hersteller","kategorie","preis","notiz"])d[k]=f[k].value.trim()||null;
+    if(!d.name){$("s-msg").textContent="Bitte eine Bezeichnung eingeben.";return}
+    $("s-save").disabled=true;$("s-msg").textContent="Wird gespeichert …";
+    fertig(offen?await sb.from("sortiment").update(d).eq("id",offen.id):await sb.from("sortiment").insert(d))};
+  $("s-weg").onclick=async()=>{if(!confirm(`„${offen.name}“ wirklich löschen?`))return;$("s-weg").disabled=true;
+    fertig(await sb.from("sortiment").delete().eq("id",offen.id))};
+};
+
 // Daten laden
 const note=t=>{$("note").hidden=!t;$("note").textContent=t||""};
 (async()=>{
@@ -618,6 +668,7 @@ const note=t=>{$("note").hidden=!t;$("note").textContent=t||""};
   $("kende").onclick=()=>{delete sessionStorage.kunde;location.reload()};
   if(kunde){document.body.classList.add("kunde");$("kbar").hidden=false}
   canEdit=!kunde&&((await user?.canEdit().catch(()=>false))??false);
+  if(!kunde)sortiment();
   if(canEdit){assets=await claude.use("assets");$("new").hidden=$("new2").hidden=$("kedit").hidden=$("kollegen").hidden=false}
   db.doc("einstellungen/kontakt").onSnapshot(d=>{KONTAKT=d.exists?d.data():{}},()=>{});
   let timer=setTimeout(()=>note("Die Artikel können gerade nicht geladen werden. Die Seite versucht es weiter."),10000);
