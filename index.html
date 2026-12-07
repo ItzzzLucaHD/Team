@@ -39,8 +39,14 @@ select:hover,input:hover,textarea:hover{border-color:var(--g2)}
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
 .card:hover{border-color:#b9c6c0}
 .pic{height:190px;display:grid;place-items:center;overflow:hidden;background:#fff;border-bottom:1px solid var(--line)}
-.pic img{max-height:165px;max-width:90%;object-fit:contain}
-.body{padding:16px 18px 20px;display:grid;gap:3px;flex:1}
+.pic img{max-height:165px;max-width:90%;object-fit:contain}.card .pic img{max-height:none;max-width:none;width:100%;height:100%;object-fit:cover}
+.body{padding:14px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.eyebrow{color:var(--mut);font-size:12.5px;font-weight:600}.eyebrow:empty{display:none}
+.body .nr{margin:-6px 0 0}
+.kinfo{margin:0;font-size:14px;color:#3c4a44;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.spec{display:grid;grid-template-columns:auto 1fr;gap:0;margin:0;font-size:13.5px;border-top:1px solid var(--line)}.spec:empty{display:none}
+.spec dt,.spec dd{margin:0;padding:6px 0;border-bottom:1px solid var(--line)}.spec dt{color:var(--mut);padding-right:14px}.spec dd{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.kfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}.kfoot .price{margin:0}
 .tag{justify-self:start;background:var(--tag);color:var(--g);border:1px solid #78BE2055;border-radius:4px;padding:2px 9px;font-size:12px;font-weight:700}
 .mut{color:var(--mut);font-size:13px}
 .nr{font:700 20px/1.2 var(--head);margin-top:4px}
@@ -89,7 +95,7 @@ form.art textarea{min-height:80px}
   main.wrap{margin-top:18px}
   .filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:10px}
   .filters label:nth-child(4){grid-column:1/-1;order:-1}
-  .pic{height:150px}.pic img{max-height:130px}
+  .pic{height:180px}
   .tabs button{font-size:16px;padding:10px 14px}
   form.art{padding:16px 16px 0}form.art .actions{margin-inline:-16px;padding-inline:16px}
   #form-dlg{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:16px 16px 0 0;max-height:92vh}
@@ -375,18 +381,19 @@ const list=()=>{
     .sort((a,b)=>String(a.nr).localeCompare(String(b.nr),"de",{numeric:true}));
 };
 
-const card=(it,i)=>`<article class="card" style="--i:${i}"><div class="pic">${isNew(it)?`<span class="badge-new">NEU</span>`:""}
+const card=(it,i)=>{
+  const z=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:"";
+  const fl=it.flaeche?(pos(it)?`<button class="flink" data-plan="${esc(it.id)}">Fläche ${esc(it.flaeche)}</button>`:`Fläche ${esc(it.flaeche)}`):"";
+  const ort=[it.ort?esc(it.ort):"",fl].filter(Boolean).join(" · ");
+  return `<article class="card" style="--i:${i}"><div class="pic">${isNew(it)?`<span class="badge-new">NEU</span>`:""}
     <button class="heart" data-fav="${esc(it.id)}" aria-pressed="${FAV.has(it.id)}" aria-label="Merken"><svg><use href="#i-heart"/></svg></button>${pic(it)}</div><div class="body">
-    <span class="tag">${esc(it.kat)}</span>${it.herst?`<span class="mut">${esc(it.herst)}</span>`:""}<span class="nr">${esc(it.nr)}</span>
-    ${it.art?`<span class="mut ln">${ic("hash")}Art. ${esc(it.art)}</span>`:""}${it.format?`<span class="mut ln">${ic("ruler")}${esc(it.format)}</span>`:""}
-    <span class="price">${it.preis?esc(it.preis):"Preis auf Anfrage"}</span>
-    ${it.ort?`<span class="mut ln">${ic("pin")}${esc(it.ort)}</span>`:""}
-    ${it.flaeche?`<span class="mut ln">${ic("map")}${pos(it)?`<button class="flink" data-plan="${esc(it.id)}">Fläche ${esc(it.flaeche)}</button>`:`Fläche ${esc(it.flaeche)}`}</span>`:""}
-    ${it.lager?`<span class="mut ln">${ic("box")}${esc(it.lager)}</span>`:""}
-    ${it.ausgestellt?`<span class="tag ln">${ic("check")}Ausgestellt</span>`:""}
+    <span class="eyebrow">${esc([it.herst,it.kat].filter(Boolean).join(" · "))}</span><span class="nr">${esc(it.nr)}</span>
+    ${it.info?`<p class="kinfo">${esc(it.info)}</p>`:""}
+    <dl class="spec">${z("Art.-Nr.",it.art?esc(it.art):"")}${z("Format",it.format?esc(it.format):"")}${z("Farbe",it.farbe?esc(it.farbe):"")}${z("Standort",ort)}${z("Lager",it.lager?esc(it.lager):"")}</dl>
+    <div class="kfoot"><span class="price">${it.preis?esc(it.preis):"Preis auf Anfrage"}</span>${it.ausgestellt?`<span class="tag ln">${ic("check")}Ausgestellt</span>`:""}</div>
     <button class="btn cta" data-show="${esc(it.id)}">${ic("eye")}Details ansehen</button>
     ${canEdit?`<div class="edit"><button class="btn ghost" data-edit="${esc(it.id)}">${ic("pen")}Bearbeiten</button><button class="btn ghost" data-del="${esc(it.id)}">${ic("trash")}Löschen</button></div>`:""}
-    </div></article>`;
+    </div></article>`};
 
 const render=()=>{
   if(view==="home")return renderHome();
