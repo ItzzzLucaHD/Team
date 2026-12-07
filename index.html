@@ -58,6 +58,9 @@ dialog{border:1px solid var(--line);border-radius:8px;padding:0;max-width:min(52
 dialog::backdrop{background:#0e1f1999}
 @keyframes fade{from{opacity:0}}
 dialog .body{padding:20px}
+#zoom{max-width:96vw;max-height:94dvh;padding:0;border:0;background:#111;cursor:zoom-out}#zoom::backdrop{background:#000c}#zoom img{display:block;max-width:96vw;max-height:94dvh;object-fit:contain}
+#zoom .zx{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:#fffe;font-size:26px;line-height:1;cursor:pointer}
+.pic img,.sbild img{cursor:zoom-in}
 dialog h2{font:700 22px/1.25 var(--head)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0}dt{color:var(--mut)}dd{margin:0}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:28px 0 14px}
@@ -143,6 +146,10 @@ form.art textarea{min-height:80px}
 #pick{cursor:crosshair}.lbl{font-size:13px;font-weight:600;display:block;margin-bottom:4px}
 /* Details: QR & Anfragen */
 #dlg{width:min(640px,94vw)}
+.dpic{height:300px;border:1px solid var(--line);border-radius:6px;background:#fff}.dpic img{max-height:280px}
+.dkopf{margin:14px 0 4px}.dkopf h2{margin:2px 0 0}.dkopf p{margin:6px 0 0;white-space:pre-line;color:#3c4a44}
+#dlg .kfoot{margin:4px 0 0;padding:10px 0 12px;border-top:1px solid var(--line)}#dlg .price{font-size:20px}
+@media(max-width:600px){.dpic{height:240px}.dpic img{max-height:220px}}
 .dsec{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .dsec h3{font:700 16px var(--head);margin:0 0 10px;display:flex;gap:8px;align-items:center}.dsec h3 .i{color:var(--g2)}
 .qrrow{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center}
@@ -268,6 +275,7 @@ footer{margin-top:auto;background:var(--g);color:var(--sub);padding:22px 0;font-
 </form></dialog>
 <datalist id="dl-kat"></datalist><datalist id="dl-herst"></datalist><datalist id="dl-format"></datalist><datalist id="dl-farbe"></datalist><datalist id="dl-ort"></datalist><datalist id="dl-lager"></datalist>
 <dialog id="dlg"><div class="body" id="dlg-body"></div><form method="dialog" style="padding:0 20px 20px"><button class="btn" style="width:100%">Schließen</button></form></dialog>
+<dialog id="zoom" aria-label="Bild vergrößert"><img alt=""><button class="zx" aria-label="Schließen">×</button></dialog>
 <dialog id="kontakt-dlg"><form class="art" id="kform">
   <h2>Kontakt für Anfragen</h2>
   <label>Telefon<input name="telefon" type="tel"></label>
@@ -355,6 +363,10 @@ const saveFav=()=>{try{localStorage.setItem("merkliste",JSON.stringify([...FAV])
 
 const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const imgs=it=>Array.isArray(it.bilder)&&it.bilder.length?it.bilder:it.bild?[it.bild]:[];
+// Klick auf ein Foto: groß anzeigen (Karten, Detailansicht, Artikelsuche)
+document.addEventListener("click",e=>{const i=e.target.closest(".pic img,.sbild img");if(!i)return;
+  e.preventDefault();e.stopPropagation();const z=$("zoom");z.querySelector("img").src=i.currentSrc||i.src;z.querySelector("img").alt=i.alt;z.showModal()},true);
+$("zoom").addEventListener("click",()=>$("zoom").close());
 const img=(id,it)=>`<img src="${BILD(id)}" alt="${esc(it.kat+' '+it.nr)}" loading="lazy">`;
 const pic=it=>{const l=imgs(it);
   if(!l.length)return `<span class="nopic">${ic("img")}Kein Bild</span>`;
@@ -500,15 +512,17 @@ form.addEventListener("submit",async e=>{
 // Details mit Plan, QR-Code und Anfrage
 const openDetails=(it,planOnly)=>{
   const p=pos(it);
-  const rows=[["Material",it.kat],["Hersteller",it.herst],["Artikelnr.",it.art],["Maße",it.format],["Farbe",it.farbe],["Standort",it.ort],["Fläche",it.flaeche],["Verfügbarkeit",it.lager],["Preis",it.preis||"auf Anfrage"]].filter(r=>r[1]);
+  const rows=[["Material",it.kat],["Hersteller",it.herst],["Artikelnr.",it.art],["Maße",it.format],["Farbe",it.farbe],["Standort",it.ort],["Fläche",it.flaeche],["Verfügbarkeit",it.lager]].filter(r=>r[1]);
   const link=/^[A-Za-z0-9-]+$/.test(it.id)?`${BASE}#artikel-${it.id}`:"";
   let qr="";try{if(link&&window.qrcode){const q=qrcode(0,"M");q.addData(link);q.make();qr=q.createSvgTag({scalable:true,margin:2})}}catch{}
   const name=[it.herst,it.nr].filter(Boolean).join(" ");
   const tel=KONTAKT.telefon,mail=KONTAKT.email;
   const plan=p?`<div class="dsec"><h3>${ic("map")} Hier in der Ausstellung${it.flaeche?` · Fläche ${esc(it.flaeche)}`:""}</h3>${planHTML(p)}</div>`:"";
   $("dlg-body").innerHTML=planOnly?`<h2 style="margin:0 0 12px">${esc(name)}</h2>${plan}`:
-    `<div class="pic" style="border-radius:10px">${isNew(it)?`<span class="badge-new">NEU</span>`:""}${pic(it)}</div><h2 style="margin:14px 0 0">${esc(name)}</h2>
-    <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${it.info?`<p style="white-space:pre-line">${esc(it.info)}</p>`:""}
+    `<div class="pic dpic">${isNew(it)?`<span class="badge-new">NEU</span>`:""}${pic(it)}</div>
+    <div class="dkopf"><span class="eyebrow">${esc(it.kat||"")}</span><h2>${esc(name)}</h2>${it.info?`<p>${esc(it.info)}</p>`:""}</div>
+    <div class="kfoot"><span class="price">${it.preis?esc(it.preis):"Preis auf Anfrage"}</span>${it.ausgestellt?`<span class="tag ln">${ic("check")}Ausgestellt</span>`:""}</div>
+    <dl class="spec">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
     ${plan}
     <div class="dsec"><h3>Anfragen</h3>${tel||mail?`<div class="contact">${tel?`<a href="tel:${esc(tel.replace(/[^\d+]/g,""))}">${ic("phone")}${esc(tel)}</a>`:""}${mail?`<a href="mailto:${esc(mail)}?subject=${encodeURIComponent("Anfrage: "+name+(it.art?" (Art. "+it.art+")":""))}">${ic("mail")}${esc(mail)}</a>`:""}</div>
       ${mail?`<a class="btn cta" style="width:100%" href="mailto:${esc(mail)}?subject=${encodeURIComponent("Anfrage: "+name+(it.art?" (Art. "+it.art+")":""))}">Jetzt anfragen</a>`:tel?`<a class="btn cta" style="width:100%" href="tel:${esc(tel.replace(/[^\d+]/g,""))}">Jetzt anrufen</a>`:""}`
