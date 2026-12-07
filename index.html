@@ -162,8 +162,10 @@ a.btn{text-decoration:none}
 .vz{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:8px;margin-top:8px}.vz .btn{margin:0;min-width:44px;padding:0 12px}#s-var-neu{margin-top:10px;padding:0 16px}
 .svs{grid-column:2/-1;display:grid;grid-template-columns:max-content max-content 1fr;gap:4px 18px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:14px}.svs .pr{text-align:right}.svs .snr{color:var(--mut)}
 @media(max-width:600px){.vz{grid-template-columns:1fr 1fr auto}.vz input:first-child{grid-column:1/-1}.svs{grid-column:1/-1}}
-#kbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;background:var(--o,#F26522);color:#fff;border-radius:6px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px #0004;font-weight:600;max-width:calc(100% - 24px)}#kbar button{background:#fff;color:#1d1d1b;border:0;border-radius:99px;padding:0 16px;min-height:40px;font:inherit;cursor:pointer}#kbar[hidden],body.kunde footer .fbtn,body.kunde .intern{display:none}
-.fbtn{background:none;border:1px solid #ffffff40;color:var(--sub);border-radius:6px;padding:6px 12px;margin-left:12px;cursor:pointer;font:inherit;min-height:36px}
+#kbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;background:var(--o,#F26522);color:#fff;border-radius:6px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px #0004;font-weight:600;max-width:calc(100% - 24px)}#kbar button{flex:none;white-space:nowrap;background:#fff;color:#1d1d1b;border:0;border-radius:4px;padding:0 14px;min-height:40px;font:inherit;cursor:pointer}@media(max-width:600px){#kbar{width:calc(100% - 24px);font-size:14px;line-height:1.3}}#kbar[hidden],body.kunde footer .fbtn,body.kunde .intern{display:none}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fname{margin-right:auto}
+@media(max-width:600px){.fname{flex-basis:100%;margin-bottom:4px}footer .fbtn{flex:1 1 calc(50% - 4px)}}
+.fbtn{background:none;border:1px solid #ffffff40;color:var(--sub);border-radius:5px;padding:6px 12px;margin:0;cursor:pointer;font:inherit;min-height:36px}
 @media(max-width:600px){.qrrow{grid-template-columns:1fr}.merk span{display:none}}
 /* 3D-Ausstellung */
 .hbtns{display:flex;gap:8px}
@@ -313,7 +315,7 @@ footer{margin-top:auto;background:var(--g);color:var(--sub);padding:22px 0;font-
 </form></dialog>
 <div id="toast" role="status" hidden></div>
 <div id="kbar" role="status" hidden>Kundenansicht – so sieht ein Kunde die Seite<button type="button" id="kende">Beenden</button></div>
-<footer><div class="wrap">team baucenter Eggebek · Ausstellung<button class="fbtn" id="kedit" hidden>Kontakt bearbeiten</button><button class="fbtn" id="kollegen" hidden>Kollegen</button><button class="fbtn" id="kunde" hidden>Kundenansicht</button><button class="fbtn" id="login" hidden>Anmelden</button></div></footer>
+<footer><div class="wrap"><span class="fname">team baucenter Eggebek · Ausstellung</span><button class="fbtn" id="kedit" hidden>Kontakt bearbeiten</button><button class="fbtn" id="kollegen" hidden>Kollegen</button><button class="fbtn" id="kunde" hidden>Kundenansicht</button><button class="fbtn" id="login" hidden>Anmelden</button></div></footer>
 <script src="config.js"></script>
 <script src="supabase.js"></script>
 <script src="daten.js"></script>
