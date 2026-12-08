@@ -266,12 +266,13 @@ const karte=(nr,a,neu)=>{const c=document.createElement("canvas");c.width=768;c.
     x.fillStyle="#1b2a24";x.font="800 48px Inter,Arial,sans-serif";x.fillText(kurz([a?.herst,nr].filter(Boolean).join(" "),472),20,y+=54);
     const info=String(a?.info||"").split("\n")[0];if(info){x.fillStyle="#3c4a44";x.font="500 26px Inter,Arial,sans-serif";x.fillText(kurz(info,472),20,y+=40)}
     x.fillStyle="#e3e6e4";x.fillRect(20,y+=24,472,2);
-    x.fillStyle="#0E3B2C";x.font="800 34px Inter,Arial,sans-serif";x.fillText(kurz(a?.preis||"Preis auf Anfrage",a?.ausgestellt?300:472),20,y+=52);
-    if(a?.ausgestellt){x.fillStyle="#e8f5dc";x.strokeStyle="#9cc25a";x.lineWidth=2;x.beginPath();x.roundRect(332,y-34,160,44,10);x.fill();x.stroke();
-      x.fillStyle="#2f6a1f";x.font="700 22px Inter,Arial,sans-serif";x.fillText("✓ Ausgestellt",346,y-5)}
-    y+=22;[["Hersteller",a?.herst],["Artikelnr.",a?.art],["Maße",a?.format],["Farbe",a?.farbe],["Verfügbarkeit",a?.lager]].filter(r=>r[1]).forEach(([k,v])=>{
-      if(y>700)return;x.fillStyle="#e3e6e4";x.fillRect(20,y,472,1.5);x.fillStyle="#5d6b65";x.font="500 22px Inter,Arial,sans-serif";x.fillText(k,20,y+28);
-      x.fillStyle="#1b2a24";x.font="700 22px Inter,Arial,sans-serif";x.fillText(kurz(v,300),192,y+28);y+=40});
+    x.fillStyle="#0E3B2C";x.font="800 32px Inter,Arial,sans-serif";x.fillText(kurz(a?.preis||"Preis auf Anfrage",a?.ausgestellt?290:472),20,y+=48);
+    if(a?.ausgestellt){x.font="700 22px Inter,Arial,sans-serif";const w=x.measureText("✓ Ausgestellt").width+28;
+      x.fillStyle="#e8f5dc";x.strokeStyle="#9cc25a";x.lineWidth=2;x.beginPath();x.roundRect(492-w,y-34,w,44,10);x.fill();x.stroke();
+      x.fillStyle="#2f6a1f";x.fillText("✓ Ausgestellt",506-w,y-5)}
+    y+=18;[["Hersteller",a?.herst],["Artikelnr.",a?.art],["Maße",a?.format],["Farbe",a?.farbe],["Verfügbarkeit",a?.lager]].filter(r=>r[1]).forEach(([k,v])=>{
+      if(y>690)return;x.fillStyle="#e3e6e4";x.fillRect(20,y,472,1.5);x.fillStyle="#5d6b65";x.font="500 22px Inter,Arial,sans-serif";x.fillText(k,20,y+28);
+      x.fillStyle="#1b2a24";let f=22;do x.font=`700 ${f}px Inter,Arial,sans-serif`;while(x.measureText(v).width>300&&--f>16);x.fillText(kurz(v,300),192,y+28);y+=38});
     if(a){x.fillStyle="#F26522";x.beginPath();x.roundRect(20,734,472,48,12);x.fill();x.fillStyle="#fff";x.font="700 24px Inter,Arial,sans-serif";x.textAlign="center";x.fillText("Antippen für Details",256,766);x.textAlign="left"}
     t.needsUpdate=true};
   malen();
