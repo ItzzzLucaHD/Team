@@ -56,7 +56,7 @@ export function start({canvas,markers,onSelect,onInside=()=>{},onDoor=()=>{},zau
   const plainG=[],plinthG=[];
   let zh=null;
   R.forEach(([x,y,w,h],i)=>{
-    if([x,y,w,h].join()===ZH.join()){zh=zaunhaus(zaun);zh.position.set(wx(x+w/2),0,wz(y+h/2));zh.rotation.y=-Math.PI/2;scene.add(zh);zh.updateMatrixWorld();
+    if([x,y,w,h].join()===ZH.join()){zh=zaunhaus(zaun,()=>draw());zh.position.set(wx(x+w/2),0,wz(y+h/2));zh.rotation.y=-Math.PI/2;scene.add(zh);zh.updateMatrixWorld();
       if(hi.has(i))standTop.set(hi.get(i),{y:3.55,w:0,d:0,x:zh.position.x,z:zh.position.z,zh:true});return}
     const isHi=hi.has(i),H=isHi?.75:.28+((i*37)%3)*.07,bw=Math.max(.4,w*S-.6),bd=Math.max(.4,h*S-.6);
     const cx=wx(x+w/2),cz=wz(y+h/2),geo=new RoundedBoxGeometry(bw,H,bd,2,Math.min(.14,bw/4,bd/4));
@@ -147,9 +147,11 @@ export function start({canvas,markers,onSelect,onInside=()=>{},onDoor=()=>{},zau
   const ray=new T.Raycaster(),nd=new T.Vector2();
   const pick=e=>{const r=canvas.getBoundingClientRect();nd.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
     ray.setFromCamera(nd,cam);
-    if(inside){const h=ray.intersectObjects(zh.children,true)[0],di=h?.object.userData.door,d=zh.userData.doors[di];
-      zh.userData.doors.forEach(o=>o.pulled=o===d);   // angetippte Tür heraus, alle anderen zurück
-      if(d?.ids.length)onDoor(d.ids);draw();return}
+    if(inside){const h=ray.intersectObjects(zh.children,true)[0],d=zh.userData.doors[h?.object.userData.door];
+      // Karte: Tür heraus und Details; Griff/Tür: nur heraus bzw. wieder hinein
+      const karte=!!h?.object.userData.karte,war=d?.pulled,raus=karte||!war;
+      zh.userData.doors.forEach(o=>o.pulled=o===d&&raus);
+      if(karte&&d.ids.length)onDoor(d.ids,war);draw();return}
     const hit=ray.intersectObjects(scene.children,true).find(h=>h.object.userData.zh||h.object.userData.pin!=null&&pins[h.object.userData.pin].visible);
     if(hit?.object.userData.zh)return enter();
     const i=hit?hit.object.userData.pin:null;onSelect(i==null?null:markers[i]);
@@ -216,10 +218,10 @@ function model(bereich,s){
 // Zaunhaus nach Fotos: zwei Schuppen mit Schiebe-Elementen (in den Wänden, zum Durchgang herausziehbar), Satteldach links dunkel/rechts rot, Giebelschild
 // Nummern der Zaun-Artikel je Schiebetür, vom Eingang nach hinten; links = dunkler Schuppen
 const ZH_TUEREN={links:[],rechts:[]};
-function zaunhaus(zaun){
+function zaunhaus(zaun,neu){
   const g=new T.Group(),mat=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.6,...o});
   const box=(w,h,d,m,x,y,z,p=g)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;p.add(b);return b};
-  const zink=mat("#b9bfc3",{metalness:.6,roughness:.4}),holz=[mat("#8a5a35",{roughness:.8}),mat("#7a4e2e",{roughness:.8}),mat("#95653d",{roughness:.8})];
+  const zink=mat("#b9bfc3",{metalness:.6,roughness:.4}),holz=[mat("#8a5a35",{roughness:.8}),mat("#7a4e2e",{roughness:.8}),mat("#95653d",{roughness:.8})],griff=mat("#1b2a24",{metalness:.5,roughness:.35});
   const W=2.8,D=1.9,EH=2.35,RH=3.5,N=10;          // halbe Breite/Tiefe, Traufe, First, Türen je Seite
   [[-1,"#4b5257"],[1,"#aab1b6"]].forEach(([s,c])=>{const m=mat(c);
     box(.05,EH,D*2,m,s*2.78,EH/2,0);box(1.5,EH,.05,m,s*2.05,EH/2,D);box(1.5,EH,.05,m,s*2.05,EH/2,-D);
@@ -232,8 +234,10 @@ function zaunhaus(zaun){
     const m=new T.Group();m.position.set(s*2.05,0,z);g.add(m);const k=doors.length;
     box(1.4,.06,.05,zink,0,2.17,0,m);box(1.4,.06,.05,zink,0,.12,0,m);box(.06,2.1,.05,zink,-.67,1.14,0,m);box(.06,2.1,.05,zink,.67,1.14,0,m);
     box(1.28,1.98,.025,holz[i%3],0,1.14,0,m);box(.03,.4,.07,zink,-s*.72,1.15,0,m);
-    if(nr){const c=new T.Mesh(new T.PlaneGeometry(.8,.56),new T.MeshBasicMaterial({map:karte(nr,arts[0]),toneMapped:false,transparent:true}));
-      for(const f of [1,-1]){const q=c.clone();q.position.set(-s*.2,1.35,f*.03);if(f<0)q.rotation.y=Math.PI;m.add(q)}
+    // Bügelgriff beidseitig an der Gangseite – zum Herausziehen, mit Abstand zur Karte
+    for(const f of [1,-1]){box(.05,.62,.035,griff,-s*.56,1.15,f*.075,m);for(const y of [.87,1.43])box(.04,.04,.07,griff,-s*.56,y,f*.045,m)}
+    if(nr){const c=new T.Mesh(new T.PlaneGeometry(.8,1.25),new T.MeshBasicMaterial({map:karte(nr,arts[0],neu),toneMapped:false,transparent:true}));c.userData.karte=true;
+      for(const f of [1,-1]){const q=c.clone();q.position.set(s*.1,1.17,f*.03);if(f<0)q.rotation.y=Math.PI;m.add(q)}
       const pl=new T.Mesh(new T.PlaneGeometry(.34,.15),new T.MeshBasicMaterial({map:schild(nr),toneMapped:false}));pl.position.set(s*1.285,EH-.36,z);pl.rotation.y=-s*Math.PI/2;g.add(pl)}
     m.traverse(o=>o.userData.door=k);doors.push({m,s,nr,ids:arts.map(a=>a.id),pulled:false,cur:0})}});
   const run=W+.25,len=Math.hypot(run,RH-EH)+.05,a=Math.atan2(RH-EH,run);
@@ -250,11 +254,29 @@ function zaunhaus(zaun){
 }
 const tex=(w,h,f)=>{const c=document.createElement("canvas");c.width=w;c.height=h;f(c.getContext("2d"));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
 // Kärtchen auf der Schiebetür
-const karte=(nr,a)=>tex(512,358,x=>{x.fillStyle="#fff";x.beginPath();x.roundRect(0,0,512,358,24);x.fill();x.fillStyle="#F26522";x.fillRect(0,0,512,14);
-  x.fillStyle="#1b2a24";x.font="800 104px Inter,Arial,sans-serif";x.fillText(nr,32,132);x.fillStyle="#5d6b65";x.font="600 34px Inter,Arial,sans-serif";
-  const z=a?[a.herst,a.kat,a.preis||"Preis auf Anfrage"].filter(Boolean):["Noch kein Artikel eingetragen"];
-  z.forEach((t,i)=>{let s=t;while(x.measureText(s).width>450&&s.length>3)s=s.slice(0,-2)+"…";x.fillText(s,32,190+i*44)});
-  if(a){x.fillStyle="#0E3B2C";x.font="700 28px Inter,Arial,sans-serif";x.fillText("Antippen für Details",32,336)}});
+// Karte wie die Detailansicht: Bild, Material, Name, Typ, Preis, Ausgestellt, Datenzeilen
+const karte=(nr,a,neu)=>{const c=document.createElement("canvas");c.width=768;c.height=1200;const x=c.getContext("2d");x.scale(1.5,1.5);
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
+  const kurz=(s,w)=>{s=String(s);while(x.measureText(s).width>w&&s.length>3)s=s.slice(0,-2)+"…";return s};
+  const malen=img=>{x.clearRect(0,0,512,800);x.fillStyle="#fff";x.beginPath();x.roundRect(0,0,512,800,22);x.fill();
+    x.fillStyle="#f4f5f3";x.beginPath();x.roundRect(20,20,472,280,14);x.fill();
+    if(img){const k=Math.min(452/img.width,260/img.height),w=img.width*k,h=img.height*k;x.drawImage(img,256-w/2,160-h/2,w,h)}
+    else{x.fillStyle="#b7beb9";x.font="600 26px Inter,Arial,sans-serif";x.textAlign="center";x.fillText(a?"Kein Bild":"Noch kein Artikel",256,170);x.textAlign="left"}
+    let y=342;x.fillStyle="#5d6b65";x.font="700 22px Inter,Arial,sans-serif";x.fillText(kurz(a?.kat||"",472),20,y);
+    x.fillStyle="#1b2a24";x.font="800 48px Inter,Arial,sans-serif";x.fillText(kurz([a?.herst,nr].filter(Boolean).join(" "),472),20,y+=54);
+    const info=String(a?.info||"").split("\n")[0];if(info){x.fillStyle="#3c4a44";x.font="500 26px Inter,Arial,sans-serif";x.fillText(kurz(info,472),20,y+=40)}
+    x.fillStyle="#e3e6e4";x.fillRect(20,y+=24,472,2);
+    x.fillStyle="#0E3B2C";x.font="800 34px Inter,Arial,sans-serif";x.fillText(kurz(a?.preis||"Preis auf Anfrage",a?.ausgestellt?300:472),20,y+=52);
+    if(a?.ausgestellt){x.fillStyle="#e8f5dc";x.strokeStyle="#9cc25a";x.lineWidth=2;x.beginPath();x.roundRect(332,y-34,160,44,10);x.fill();x.stroke();
+      x.fillStyle="#2f6a1f";x.font="700 22px Inter,Arial,sans-serif";x.fillText("✓ Ausgestellt",346,y-5)}
+    y+=22;[["Hersteller",a?.herst],["Artikelnr.",a?.art],["Maße",a?.format],["Farbe",a?.farbe],["Verfügbarkeit",a?.lager]].filter(r=>r[1]).forEach(([k,v])=>{
+      if(y>700)return;x.fillStyle="#e3e6e4";x.fillRect(20,y,472,1.5);x.fillStyle="#5d6b65";x.font="500 22px Inter,Arial,sans-serif";x.fillText(k,20,y+28);
+      x.fillStyle="#1b2a24";x.font="700 22px Inter,Arial,sans-serif";x.fillText(kurz(v,300),192,y+28);y+=40});
+    if(a){x.fillStyle="#F26522";x.beginPath();x.roundRect(20,734,472,48,12);x.fill();x.fillStyle="#fff";x.font="700 24px Inter,Arial,sans-serif";x.textAlign="center";x.fillText("Antippen für Details",256,766);x.textAlign="left"}
+    t.needsUpdate=true};
+  malen();
+  if(a?.bild){const img=new Image();img.crossOrigin="anonymous";img.onload=()=>{malen(img);neu?.()};img.src=a.bild}
+  return t};
 const schild=nr=>tex(256,112,x=>{x.fillStyle="#0E3B2C";x.fillRect(0,0,256,112);x.fillStyle="#fff";x.font="800 72px Inter,Arial,sans-serif";x.textAlign="center";x.fillText(nr,128,84)});
 
 function label(text,bg,fg){
