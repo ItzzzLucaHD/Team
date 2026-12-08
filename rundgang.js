@@ -156,6 +156,9 @@ export function start({canvas,markers,onSelect,onInside=()=>{},onDoor=()=>{},zau
     if(i!=null){const tp=standTop.get(i);goal.t.set(tp?tp.x:wx(markers[i].x),0,tp?tp.z:wz(markers[i].y));goal.r=Math.min(goal.r,55);clamp()}draw()};
 
   let raf=0,alive=true,lowQ=false,fN=0,fT=0;const clock=new T.Clock();
+  // Sparmodus: ohne Leuchteffekt, volle statt Retina-Auflösung, kleinere Schattenkarte
+  const sparen=()=>{lowQ=true;bloom.enabled=false;renderer.setPixelRatio(1);sun.shadow.mapSize.set(1024,1024);
+    sun.shadow.map?.dispose();sun.shadow.map=null;renderer.shadowMap.needsUpdate=true;resize()};
   const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);composer.setSize(w,h);
     bloom.resolution.set(w/2,h/2);cam.aspect=w/h;cam.updateProjectionMatrix();draw()};
   const ro=new ResizeObserver(resize);ro.observe(canvas);
@@ -169,9 +172,12 @@ export function start({canvas,markers,onSelect,onInside=()=>{},onDoor=()=>{},zau
       u.ring.material.opacity=1-f;u.mini.rotation.y=Math.sin(t*.6+u.phase)*.25});
     place();if(bloom.enabled)composer.render();else renderer.render(scene,cam);
     if(!lowQ&&++fN===30)fT=performance.now();       // nach Anlauf 60 Bilder messen; unter ~40 fps: einfachere Darstellung
-    if(!lowQ&&fN===90&&(performance.now()-fT)/60>25){lowQ=true;bloom.enabled=false;renderer.setPixelRatio(1);resize()}
+    if(!lowQ&&fN===90&&(performance.now()-fT)/60>25)sparen()
     if(busy||!reduced||Math.abs(goal.th-st.th)+Math.abs(goal.ph-st.ph)+Math.abs(goal.r-st.r)+tgt.distanceTo(goal.t)>.001)draw()}
   function draw(){if(!raf&&alive)raf=requestAnimationFrame(frame)}
+  // Browser ohne Grafikbeschleunigung (Software-Rendering, z. B. Firmen-PC/Remote-Desktop): gleich sparsam starten
+  const gl=renderer.getContext(),dbg=gl.getExtension("WEBGL_debug_renderer_info");
+  if(/swiftshader|llvmpipe|software|basic render/i.test(dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):""))sparen();
   setLook(look);resize();place();draw();
 
   return{
