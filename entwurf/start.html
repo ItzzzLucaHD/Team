@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Startseite – Entwürfe</title>
+<style>
+:root{--g:#0E3B2C;--g2:#14503c;--o:#F26522;--l:#9cc25a;--ink:#1b2a24;--mut:#5d6b65;--line:#e3e6e4;--bg:#f5f4f0}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 Inter,system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.top{background:var(--g);color:#fff;height:64px;display:flex;align-items:center;gap:28px;padding:0 40px;font-weight:700}
+.top b{font-size:18px}.top span{opacity:.75;font-weight:500;font-size:14px}.top .r{margin-left:auto;display:flex;gap:22px}
+.w{max-width:1240px;margin:0 auto;padding:0 40px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border-radius:8px;font-weight:700;border:0;font-size:15px}
+.or{background:var(--o);color:#fff}.gh{background:transparent;border:1.5px solid currentColor}
+h1{font-size:40px;line-height:1.1;margin:0 0 12px;letter-spacing:-.01em}h2{font-size:22px;margin:0 0 16px}
+.img{background:#fff center/contain no-repeat}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.c{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}.c .img{height:150px;border-bottom:1px solid var(--line)}
+.c div{padding:10px 12px}.c small{color:var(--mut);font-size:12px;font-weight:600}.c b{display:block;font-size:20px}.c em{font-style:normal;color:var(--mut);font-size:13px}
+.v{display:none}
+/* A */
+#a .hero{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center;padding:56px 0 40px}
+#a .col{display:grid;grid-template-columns:1fr 1fr;gap:12px}#a .col .img{height:170px;border-radius:10px;border:1px solid var(--line)}
+#a p.l{font-size:18px;color:var(--mut);margin:0 0 24px}
+#a .chips{display:flex;gap:10px;margin:0 0 36px}.chip{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700}.chip i{font-style:normal;color:var(--mut);font-weight:500;margin-left:6px}
+.chip.on{border-color:var(--g);background:var(--g);color:#fff}.chip.on i{color:#cfe3c0}
+/* B */
+#b .band{background:var(--g);color:#fff;padding:44px 0 40px}#b .band p{opacity:.8;margin:0 0 20px;font-size:17px}
+#b .such{display:flex;background:#fff;border-radius:10px;overflow:hidden;max-width:760px;height:58px}#b .such span{flex:1;display:flex;align-items:center;padding:0 20px;color:#8a958f;font-size:17px}#b .such .btn{height:58px;border-radius:0}
+#b .quick{display:flex;gap:10px;margin-top:16px}#b .quick a{color:#fff;border:1.5px solid #ffffff55;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
+#b .two{display:grid;grid-template-columns:2fr 1fr;gap:28px;padding:36px 0}
+#b .list{background:#fff;border:1px solid var(--line);border-radius:10px}#b .row{display:grid;grid-template-columns:64px 80px 1fr 110px 110px;gap:16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}#b .row:last-child{border:0}
+#b .row .img{height:52px;border-radius:6px;border:1px solid var(--line)}#b .row b{font-size:18px}#b .row span{color:var(--mut)}
+#b .box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px}#b .box h3{margin:0 0 6px}#b .box p{color:var(--mut);margin:0 0 16px}
+#b .plan{height:140px;border-radius:8px;background:#eef1ec;position:relative;margin-bottom:16px;border:1px solid var(--line)}#b .plan i{position:absolute;background:#d5dccf;border-radius:3px}#b .plan i.z{background:var(--o)}
+/* C */
+#c .ban{height:380px;background:linear-gradient(90deg,#0E3B2Cf2 0%,#0E3B2Cc0 45%,#0E3B2C10 75%),url(p3.png) right/auto 100% no-repeat,#e9e3d6;color:#fff;display:flex;align-items:center}
+#c .ban p{font-size:18px;opacity:.85;margin:0 0 24px;max-width:460px}#c .ban .gh{color:#fff}
+#c .tiles{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin:-56px 0 40px;position:relative}
+#c .t{background:#fff;border-radius:12px;box-shadow:0 8px 24px #0002;display:flex;overflow:hidden;height:150px}#c .t .img{width:46%;background-size:cover}#c .t div{padding:20px}#c .t b{font-size:20px;display:block}#c .t span{color:var(--mut)}#c .t a{display:block;margin-top:12px;color:var(--o);font-weight:700}
+</style></head><body>
+<div class="top"><b>team baucenter Eggebek</b><span>Ausstellung</span><div class="r"><span>Start</span><span>Zäune</span><span>Merkliste</span><span>Artikelsuche</span></div></div>
+
+<section class="v" id="a"><div class="w">
+ <div class="hero"><div><h1>Willkommen in unserer Ausstellung</h1><p class="l">Fliesen, Zäune, Dach und mehr – zum Anfassen bei team baucenter Eggebek.</p>
+  <a class="btn or">3D-Rundgang starten</a> <a class="btn gh" style="color:var(--g)">+ Artikel anlegen</a></div>
+  <div class="col"><div class="img" style="background-image:url(p1.png)"></div><div class="img" style="background-image:url(p0.png)"></div><div class="img" style="background-image:url(p3.png)"></div><div class="img" style="background-image:url(p4.png)"></div></div></div>
+ <div class="chips"><span class="chip on">Zäune<i>5</i></span><span class="chip">Alle Artikel<i>5</i></span><span class="chip">Merkliste<i>0</i></span></div>
+ <h2>Neu in der Ausstellung</h2><div class="cards"><div class="c"><div class="img" style="background-image:url(p0.png)"></div><div><small>T&J · PVC</small><b>656</b><em>Weiß · 180 × 180</em></div></div><div class="c"><div class="img" style="background-image:url(p1.png)"></div><div><small>T&J · KDI</small><b>662</b><em>Grün · 180 × 180</em></div></div><div class="c"><div class="img" style="background-image:url(p2.png)"></div><div><small>T&J · PVC</small><b>657</b><em>Weiß · 180 × 180</em></div></div><div class="c"><div class="img" style="background-image:url(p3.png)"></div><div><small>Groja · WPC</small><b>653</b><em>Grau · 180 × 180</em></div></div><div class="c"><div class="img" style="background-image:url(p4.png)"></div><div><small>Groja · BPC</small><b>654</b><em>Anthrazitgrau · 180 × 180</em></div></div></div><br><br></div></section>
+
+<section class="v" id="b"><div class="band"><div class="w"><h1>Was suchen Sie?</h1><p>Artikelnummer, Hersteller oder Material – alles aus der Ausstellung in Eggebek.</p>
+ <div class="such"><span>z. B. 656, Groja oder WPC …</span><a class="btn or">Suchen</a></div>
+ <div class="quick"><a>Zäune · 5</a><a>Merkliste</a><a>Artikel anlegen</a></div></div></div>
+ <div class="w two"><div><h2>Zuletzt hinzugefügt</h2><div class="list"><div class="row"><div class="img" style="background-image:url(p0.png)"></div><b>656</b><span>T&J · PVC (Polyvinylchlorid)</span><span>Weiß</span><span>180 × 180</span></div><div class="row"><div class="img" style="background-image:url(p1.png)"></div><b>662</b><span>T&J · KDI (Kesseldruckimprägniert)</span><span>Grün</span><span>180 × 180</span></div><div class="row"><div class="img" style="background-image:url(p2.png)"></div><b>657</b><span>T&J · PVC (Polyvinylchlorid)</span><span>Weiß</span><span>180 × 180</span></div><div class="row"><div class="img" style="background-image:url(p3.png)"></div><b>653</b><span>Groja · WPC (Wood-Plastic-Composite)</span><span>Grau</span><span>180 × 180</span></div><div class="row"><div class="img" style="background-image:url(p4.png)"></div><b>654</b><span>Groja · BPC (Bambus-Kunststoff)</span><span>Anthrazitgrau</span><span>180 × 180</span></div></div></div>
+ <div><h2>Vor Ort</h2><div class="box"><div class="plan"><i style="left:6%;top:12%;width:22%;height:30%"></i><i style="left:34%;top:12%;width:30%;height:30%"></i><i style="left:6%;top:55%;width:40%;height:32%"></i><i class="z" style="left:76%;top:40%;width:14%;height:22%"></i></div>
+ <h3>3D-Rundgang</h3><p>Hallenplan in 3D, mit dem Zaunhaus auf Fläche 52.</p><a class="btn or">Rundgang starten</a></div></div></div></section>
+
+<section class="v" id="c"><div class="ban"><div class="w" style="width:100%"><h1 style="max-width:520px">Willkommen in unserer Ausstellung</h1><p>Fliesen, Zäune, Dach und mehr – zum Anfassen bei team baucenter Eggebek.</p>
+ <a class="btn or">3D-Rundgang starten</a> <a class="btn gh">+ Artikel anlegen</a></div></div>
+ <div class="w"><div class="tiles"><div class="t"><div class="img" style="background-image:url(p1.png)"></div><div><b>Zäune</b><span>5 Artikel · PVC, WPC, BPC, KDI</span><a>Alle Zäune ansehen →</a></div></div>
+ <div class="t"><div><b>Zaunhaus</b><span>Fläche 52 · 10 Schiebetüren pro Seite</span><a>Im 3D-Rundgang öffnen →</a></div></div></div>
+ <h2>Zuletzt hinzugefügt</h2><div class="cards"><div class="c"><div class="img" style="background-image:url(p0.png)"></div><div><small>T&J · PVC</small><b>656</b><em>Weiß · 180 × 180</em></div></div><div class="c"><div class="img" style="background-image:url(p1.png)"></div><div><small>T&J · KDI</small><b>662</b><em>Grün · 180 × 180</em></div></div><div class="c"><div class="img" style="background-image:url(p2.png)"></div><div><small>T&J · PVC</small><b>657</b><em>Weiß · 180 × 180</em></div></div><div class="c"><div class="img" style="background-image:url(p3.png)"></div><div><small>Groja · WPC</small><b>653</b><em>Grau · 180 × 180</em></div></div><div class="c"><div class="img" style="background-image:url(p4.png)"></div><div><small>Groja · BPC</small><b>654</b><em>Anthrazitgrau · 180 × 180</em></div></div></div><br><br></div></section>
+<script>document.getElementById(location.search.slice(1)||"a").style.display="block"</script>
+</body></html>
