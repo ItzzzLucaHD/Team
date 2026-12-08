@@ -542,7 +542,7 @@ const openDetails=(it,planOnly)=>{
       :`<p class="mut">Sprechen Sie uns gern direkt in der Ausstellung an.${canEdit?" (Kontakt unten auf der Seite unter „Kontakt bearbeiten“ eintragen.)":""}</p>`}</div>
     ${qr?`<div class="dsec intern"><h3>QR-Code für das Schild</h3><div class="qrrow"><div class="qr">${qr}</div><div><p class="mut" style="margin:0 0 8px">Scannen öffnet genau diesen Artikel. Zum Ausdrucken einen Screenshot machen.</p><button class="btn ghost" id="copy" style="width:100%">${ic("link")}Link kopieren</button></div></div></div>`:""}`;
   $("copy")?.addEventListener("click",async e=>{const t=e.currentTarget.lastChild;try{await navigator.clipboard.writeText(link);t.textContent="Link kopiert"}catch{t.textContent=link}});
-  $("dlg").showModal();
+  $("dlg").showModal();$("dlg").scrollTop=0;   // sonst springt das Fenster zum fokussierten „Schließen“ ganz unten
 };
 
 // Karten-Knöpfe
@@ -614,6 +614,7 @@ const open3d=async()=>{
     return {...m,x:m.x/n,y:m.y/n,bereich:bs[0],bereiche:bs,label:`${bs.join(" / ")}${m.flaeche?" · "+m.flaeche:""}`}});
   try{const mod=await import("./rundgang.js");if($("v3d").hidden)return;
     window.__v3=v3=mod.start({canvas:$("c3d"),markers,zaun:ITEMS.filter(i=>i.bereich==="Zäune").map(i=>({id:i.id,nr:String(i.nr||""),kat:i.kat,herst:i.herst,preis:i.preis})),
+      onDoor:ids=>{const it=ITEMS.find(i=>i.id===ids[0]);if(it)setTimeout(()=>openDetails(it),matchMedia("(prefers-reduced-motion: reduce)").matches?0:700)},
       onInside:on=>{$("v3d-raus").hidden=!on;const h=$("v3d-hint");h.style.animation="none";void h.offsetWidth;h.style.animation="";$("v3d-hint").textContent=on?"Ziehen zum Umschauen · Mausrad oder zwei Finger: vor und zurück · Schiebetür antippen zum Herausziehen":hint()},reduced:matchMedia("(prefers-reduced-motion: reduce)").matches,onSelect:m=>{
       $("v3d-info").hidden=!m;if(!m)return;
       $("v3d-info").innerHTML=`<h3>${esc(m.label)}</h3>`+m.ids.map(id=>ITEMS.find(i=>i.id===id)).filter(Boolean).map(it=>`<div class="it"><div><span class="tag">${esc(it.kat)}</span><div class="nr" style="font-size:22px">${esc([it.herst,it.nr].filter(Boolean).join(" "))}</div></div><button class="btn cta" data-show3="${esc(it.id)}">${ic("eye")}Ansehen</button></div>`).join("")}});

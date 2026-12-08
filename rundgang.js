@@ -22,7 +22,7 @@ export const LOOKS={
     hemi:.15,sun:3,env:.25,bloom:0,glass:.1,exp:.85,dark:false},
 };
 
-export function start({canvas,markers,onSelect,onInside=()=>{},zaun=[],reduced,look="nacht"}){
+export function start({canvas,markers,onSelect,onInside=()=>{},onDoor=()=>{},zaun=[],reduced,look="nacht"}){
   const coarse=matchMedia("(pointer: coarse)").matches;
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -149,7 +149,7 @@ export function start({canvas,markers,onSelect,onInside=()=>{},zaun=[],reduced,l
     ray.setFromCamera(nd,cam);
     if(inside){const h=ray.intersectObjects(zh.children,true)[0],di=h?.object.userData.door,d=zh.userData.doors[di];
       zh.userData.doors.forEach(o=>o.pulled=o===d);   // angetippte Tür heraus, alle anderen zurück
-      onSelect(d?.ids.length?{label:`Zaunhaus · Tür ${d.nr}`,ids:d.ids}:null);draw();return}
+      if(d?.ids.length)onDoor(d.ids);draw();return}
     const hit=ray.intersectObjects(scene.children,true).find(h=>h.object.userData.zh||h.object.userData.pin!=null&&pins[h.object.userData.pin].visible);
     if(hit?.object.userData.zh)return enter();
     const i=hit?hit.object.userData.pin:null;onSelect(i==null?null:markers[i]);
@@ -227,7 +227,7 @@ function zaunhaus(zaun){
     box(1.28,1.98,.025,holz[i%3],0,1.14,0,m);box(.03,.4,.07,zink,-s*.72,1.15,0,m);
     if(nr){const c=new T.Mesh(new T.PlaneGeometry(.8,.56),new T.MeshBasicMaterial({map:karte(nr,arts[0]),toneMapped:false,transparent:true}));
       for(const f of [1,-1]){const q=c.clone();q.position.set(-s*.2,1.35,f*.03);if(f<0)q.rotation.y=Math.PI;m.add(q)}
-      const pl=new T.Mesh(new T.PlaneGeometry(.34,.15),new T.MeshBasicMaterial({map:schild(nr),toneMapped:false}));pl.position.set(s*1.285,EH-.13,z);pl.rotation.y=-s*Math.PI/2;g.add(pl)}
+      const pl=new T.Mesh(new T.PlaneGeometry(.34,.15),new T.MeshBasicMaterial({map:schild(nr),toneMapped:false}));pl.position.set(s*1.285,EH-.36,z);pl.rotation.y=-s*Math.PI/2;g.add(pl)}
     m.traverse(o=>o.userData.door=k);doors.push({m,s,nr,ids:arts.map(a=>a.id),pulled:false,cur:0})}});
   const run=W+.25,len=Math.hypot(run,RH-EH)+.05,a=Math.atan2(RH-EH,run);
   [[-1,"#2f3336"],[1,"#8e3b2a"]].forEach(([s,c])=>{const b=box(len,.1,D*2+.5,mat(c),s*run/2,(EH+RH)/2+.05,0);b.rotation.z=-s*a});
