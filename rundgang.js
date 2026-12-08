@@ -167,7 +167,7 @@ export function start({canvas,markers,onSelect,onInside=()=>{},onDoor=()=>{},zau
   function frame(){raf=0;if(!alive)return;
     const t=clock.getElapsedTime(),k=reduced?1:.08;
     if(!inside&&!reduced&&!still&&!ptrs.size&&performance.now()-idle>5000)goal.th+=.0012;
-    let busy=false;zh?.userData.doors.forEach(d=>{const z=d.pulled?1:0;if(Math.abs(d.cur-z)>.002){d.cur+=(z-d.cur)*(reduced?1:.15);busy=true}else d.cur=z;d.m.position.x=d.s*(2.05-1.1*d.cur)});
+    let busy=false;zh?.userData.doors.forEach(d=>{const z=d.pulled?1:0;if(Math.abs(d.cur-z)>.002){d.cur+=(z-d.cur)*(reduced?1:.15);busy=true}else d.cur=z;d.m.position.x=d.s*(2.05-1.1*d.cur);if(d.pl)d.pl.visible=d.cur<.05});   // Nummer ausblenden, solange die Tür draußen ist
     if(busy)renderer.shadowMap.needsUpdate=true;
     st.th+=(goal.th-st.th)*k;st.ph+=(goal.ph-st.ph)*k;st.r+=(goal.r-st.r)*k;tgt.lerp(goal.t,k);
     if(!reduced&&!still)pins.forEach(p=>{const u=p.userData,f=(t*.8+u.phase)%1,s=1+f*u.rk;u.ring.scale.set(s,s,1);
@@ -236,10 +236,10 @@ function zaunhaus(zaun,neu){
     box(1.28,1.98,.025,holz[i%3],0,1.14,0,m);box(.03,.4,.07,zink,-s*.72,1.15,0,m);
     // Bügelgriff beidseitig an der Gangseite – zum Herausziehen, mit Abstand zur Karte
     for(const f of [1,-1]){box(.05,.62,.035,griff,-s*.56,1.15,f*.075,m);for(const y of [.87,1.43])box(.04,.04,.07,griff,-s*.56,y,f*.045,m)}
-    if(nr){const c=new T.Mesh(new T.PlaneGeometry(.8,1.25),new T.MeshBasicMaterial({map:karte(nr,arts[0],neu),toneMapped:false,transparent:true}));c.userData.karte=true;
+    let pl;if(nr){const c=new T.Mesh(new T.PlaneGeometry(.8,1.25),new T.MeshBasicMaterial({map:karte(nr,arts[0],neu),toneMapped:false,transparent:true}));c.userData.karte=true;
       for(const f of [1,-1]){const q=c.clone();q.position.set(s*.1,1.17,f*.03);if(f<0)q.rotation.y=Math.PI;m.add(q)}
-      const pl=new T.Mesh(new T.PlaneGeometry(.34,.15),new T.MeshBasicMaterial({map:schild(nr),toneMapped:false}));pl.position.set(s*1.285,EH-.36,z);pl.rotation.y=-s*Math.PI/2;g.add(pl)}
-    m.traverse(o=>o.userData.door=k);doors.push({m,s,nr,ids:arts.map(a=>a.id),pulled:false,cur:0})}});
+      pl=new T.Mesh(new T.PlaneGeometry(.34,.15),new T.MeshBasicMaterial({map:schild(nr),toneMapped:false}));pl.position.set(s*1.285,EH-.36,z);pl.rotation.y=-s*Math.PI/2;g.add(pl)}
+    m.traverse(o=>o.userData.door=k);doors.push({m,s,nr,pl,ids:arts.map(a=>a.id),pulled:false,cur:0})}});
   const run=W+.25,len=Math.hypot(run,RH-EH)+.05,a=Math.atan2(RH-EH,run);
   [[-1,"#2f3336"],[1,"#8e3b2a"]].forEach(([s,c])=>{const b=box(len,.1,D*2+.5,mat(c),s*run/2,(EH+RH)/2+.05,0);b.rotation.z=-s*a});
   const tri=new T.ShapeGeometry(new T.Shape([new T.Vector2(-W,0),new T.Vector2(W,0),new T.Vector2(0,RH-EH)]));
