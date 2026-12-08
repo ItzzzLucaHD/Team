@@ -10,6 +10,7 @@ import {OutputPass} from "./addons/postprocessing/OutputPass.js";
 
 const PW=865, PH=504, S=0.1;                 // 1 Plan-Pixel = 0,1 Einheiten
 const R=[[33,9,31,31],[65,9,63,31],[129,9,31,31],[161,9,63,31],[225,9,31,31],[257,9,63,31],[321,9,31,31],[353,9,31,31],[385,9,31,31],[417,9,31,31],[449,9,63,31],[513,9,31,31],[545,9,63,31],[609,9,31,31],[641,9,31,31],[673,9,31,31],[705,9,31,31],[737,9,31,31],[769,9,31,31],[801,9,31,31],[33,41,31,55],[65,41,31,31],[97,41,31,31],[129,41,31,54],[161,41,31,31],[193,41,31,31],[225,41,31,55],[257,41,63,55],[321,41,31,55],[353,41,63,55],[417,41,31,55],[449,41,31,31],[481,41,31,31],[513,41,31,31],[545,41,31,31],[577,41,31,31],[609,41,31,31],[641,41,63,55],[705,41,31,31],[737,41,31,31],[769,41,31,31],[801,41,31,31],[65,73,31,23],[97,73,31,23],[161,73,31,23],[193,73,31,23],[449,73,63,23],[513,73,63,23],[577,73,63,23],[705,73,63,55],[769,73,31,23],[801,73,31,23],[33,97,31,31],[65,97,62,31],[161,97,63,31],[225,97,31,31],[257,97,63,31],[321,97,31,31],[353,97,159,31],[513,97,63,31],[577,97,127,31],[769,97,63,31],[33,129,31,58],[65,129,31,34],[97,129,31,34],[129,129,31,58],[161,129,31,34],[193,129,31,34],[225,129,31,58],[257,129,63,58],[321,129,31,58],[353,129,31,58],[385,129,31,34],[417,129,63,34],[481,129,31,34],[513,129,63,34],[577,129,31,34],[609,129,31,34],[641,129,63,23],[705,129,63,34],[769,129,63,58],[641,153,63,10],[65,164,31,23],[97,164,31,23],[161,164,31,23],[193,164,31,23],[385,164,31,55],[417,164,63,55],[481,164,31,55],[513,164,63,55],[577,164,31,55],[609,164,63,55],[673,164,31,55],[705,164,63,55],[33,188,31,31],[65,188,63,31],[129,188,31,55],[161,188,31,55],[257,188,63,54],[65,220,63,23],[385,220,31,23],[417,220,63,23],[481,220,31,23],[577,220,31,23],[609,220,63,23],[673,220,31,23],[705,220,63,23],[536,224,23,32],[769,228,63,47],[33,244,31,47],[65,244,31,47],[97,244,31,47],[129,244,63,47],[193,244,62,47],[321,244,63,47],[385,244,31,47],[417,244,63,47],[609,244,63,47],[673,244,31,47],[705,244,63,47],[561,258,35,23],[497,259,35,23],[769,276,63,55],[535,283,23,35],[65,292,63,31],[129,292,31,55],[161,292,31,31],[257,292,63,55],[385,292,31,31],[417,292,63,31],[481,292,31,31],[577,292,31,31],[609,292,63,31],[673,292,31,31],[705,292,63,31],[33,324,31,23],[65,324,63,47],[161,324,31,23],[385,324,31,47],[417,324,63,47],[481,324,31,47],[513,324,63,47],[577,324,31,47],[609,324,63,47],[673,324,31,98],[705,324,63,47],[33,348,31,23],[129,348,31,23],[161,348,63,23],[225,348,31,23],[257,348,63,47],[321,348,31,47],[353,348,31,74],[769,364,63,47],[33,372,31,23],[65,372,63,50],[129,372,31,50],[161,372,63,50],[225,372,31,50],[385,372,31,50],[417,372,63,23],[609,372,63,23],[705,372,63,23],[481,380,127,15],[33,396,31,26],[257,396,63,26],[321,396,31,26],[417,396,63,26],[481,396,127,34],[609,396,63,26],[705,396,63,50],[833,411,31,59],[769,412,31,58],[801,412,31,58],[33,423,31,23],[65,423,63,47],[129,423,95,47],[225,423,31,23],[257,423,63,47],[321,423,63,47],[385,423,31,47],[417,423,63,47],[609,423,63,47],[673,423,31,47],[481,431,127,23],[33,447,31,23],[225,447,31,23],[705,447,63,23],[481,455,127,48],[129,471,95,32]];                          // Flächen [x,y,b,h] in Plan-Pixeln
+const ZH=[769,228,63,47];                     // Fläche 52: Zaunhaus (eigenes Gebäude statt Podest)
 const wx=px=>(px-PW/2)*S, wz=py=>(py-PH/2)*S;
 const O="#F26522",LIME="#78BE20";
 export const LOOKS={
@@ -54,6 +55,8 @@ export function start({canvas,markers,onSelect,reduced,look="nacht"}){
   const PL=.14;                                 // Sockelhöhe
   const plainG=[],plinthG=[];
   R.forEach(([x,y,w,h],i)=>{
+    if([x,y,w,h].join()===ZH.join()){const zh=zaunhaus();zh.position.set(wx(x+w/2),0,wz(y+h/2));zh.rotation.y=-Math.PI/2;scene.add(zh);
+      if(hi.has(i)){const k=hi.get(i);zh.traverse(o=>o.userData.pin=k);standTop.set(k,{y:3.55,w:0,d:0,x:zh.position.x,z:zh.position.z,zh:true})}return}
     const isHi=hi.has(i),H=isHi?.75:.28+((i*37)%3)*.07,bw=Math.max(.4,w*S-.6),bd=Math.max(.4,h*S-.6);
     const cx=wx(x+w/2),cz=wz(y+h/2),geo=new RoundedBoxGeometry(bw,H,bd,2,Math.min(.14,bw/4,bd/4));
     plinthG.push(new T.BoxGeometry(bw-.35,PL,bd-.35).translate(cx,PL/2,cz));
@@ -84,11 +87,11 @@ export function start({canvas,markers,onSelect,reduced,look="nacht"}){
     const g=new T.Group();g.position.set(top.x,0,top.z);
     const beam=new T.Mesh(new T.CylinderGeometry(1.3,1.3,20,32,1,true),new T.MeshBasicMaterial({alphaMap:beamTex,transparent:true,depthWrite:false,side:T.DoubleSide}));
     beam.position.y=top.y+10;g.add(beam);
-    const ring=new T.Mesh(new T.RingGeometry(1.15,1.35,48),new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide}));
-    ring.rotation.x=-Math.PI/2;ring.position.y=top.y+.03;g.add(ring);
-    const mini=model(mk.bereich,Math.min(top.w,top.d)*.9);mini.position.y=top.y;g.add(mini);
+    const ring=new T.Mesh(top.zh?new T.RingGeometry(3.4,3.55,64):new T.RingGeometry(1.15,1.35,48),new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide}));
+    ring.rotation.x=-Math.PI/2;ring.position.y=top.zh?.03:top.y+.03;g.add(ring);
+    const mini=top.zh?new T.Group():model(mk.bereich,Math.min(top.w,top.d)*.9);mini.position.y=top.y;g.add(mini);
     const sp=label(mk.label,O,"#ffffff");sp.position.y=top.y+5.2;sp.scale.set(1.8*sp.userData.a,1.8,1);g.add(sp);
-    g.userData={ring,mini,beam,phase:i*1.3};g.traverse(o=>o.userData.pin??=i);scene.add(g);return g;
+    g.userData={ring,mini,beam,phase:i*1.3,rk:top.zh?.25:1.2};g.traverse(o=>o.userData.pin??=i);scene.add(g);return g;
   });
 
   const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,cam));
@@ -146,7 +149,7 @@ export function start({canvas,markers,onSelect,reduced,look="nacht"}){
     const t=clock.getElapsedTime(),k=reduced?1:.08;
     if(!reduced&&!ptrs.size&&performance.now()-idle>5000)goal.th+=.0012;
     st.th+=(goal.th-st.th)*k;st.ph+=(goal.ph-st.ph)*k;st.r+=(goal.r-st.r)*k;tgt.lerp(goal.t,k);
-    if(!reduced)pins.forEach(p=>{const u=p.userData,f=(t*.8+u.phase)%1,s=1+f*1.2;u.ring.scale.set(s,s,1);
+    if(!reduced)pins.forEach(p=>{const u=p.userData,f=(t*.8+u.phase)%1,s=1+f*u.rk;u.ring.scale.set(s,s,1);
       u.ring.material.opacity=1-f;u.mini.rotation.y=Math.sin(t*.6+u.phase)*.25});
     place();if(bloom.enabled)composer.render();else renderer.render(scene,cam);
     if(!lowQ&&++fN===30)fT=performance.now();       // nach Anlauf 60 Bilder messen; unter ~40 fps: einfachere Darstellung
@@ -183,6 +186,29 @@ function model(bereich,s){
     const c=new T.Mesh(new T.ConeGeometry(k*.18*f,k*.5*f,12),mat("#4f9a2e"));c.position.set(x*k,k*(.2+.25)*f,z*k);c.castShadow=true;g.add(c)})}
   else if(bereich==="Verblender"||bereich==="Klinker"){for(let r=0;r<5;r++)for(let i=0;i<4;i++)box(k*.2,k*.09,k*.12,r%2?"#a4532e":"#b8653c",(i-1.5)*k*.22+(r%2)*k*.11,k*.05+r*k*.1,0)}
   else box(k*.5,k*.5,k*.5,O,0,k*.25,0);
+  return g;
+}
+
+// Zaunhaus nach Fotos: zwei Schuppen, offener Durchgang mit Schiebe-Elementen, Satteldach (links dunkel, rechts rot), Giebelschild
+function zaunhaus(){
+  const g=new T.Group(),mat=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.6,...o});
+  const box=(w,h,d,m,x,y,z)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;g.add(b);return b};
+  const zink=mat("#b9bfc3",{metalness:.6,roughness:.4}),holz=mat("#8a5a35",{roughness:.8});
+  const W=2.8,D=1.9,EH=2.35,RH=3.5;              // halbe Breite/Tiefe, Traufe, First
+  box(1.5,EH,D*2,mat("#4b5257"),-2.05,EH/2,0);box(1.5,EH,D*2,mat("#aab1b6"),2.05,EH/2,0);
+  for(const x of [-1.3,1.3])for(const z of [-D,D])box(.12,EH,.12,zink,x,EH/2,z);
+  box(2.6,.12,D*2,zink,0,EH-.06,0);               // Laufschienen oben
+  for(const s of [-1,1])for(let i=0;i<5;i++){const x=s*(.5+i*.18);
+    box(.05,2.05,D*2-.3,holz,x,1.1,0);box(.07,2.15,.07,zink,x,1.1,D-.15);box(.07,2.15,.07,zink,x,1.1,-D+.15)}
+  const run=W+.25,len=Math.hypot(run,RH-EH)+.05,a=Math.atan2(RH-EH,run);
+  [[-1,"#2f3336"],[1,"#8e3b2a"]].forEach(([s,c])=>{const b=box(len,.1,D*2+.5,mat(c),s*run/2,(EH+RH)/2+.05,0);b.rotation.z=-s*a});
+  const tri=new T.ShapeGeometry(new T.Shape([new T.Vector2(-W,0),new T.Vector2(W,0),new T.Vector2(0,RH-EH)]));
+  const uv=tri.attributes.uv,pos=tri.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,(pos.getX(i)+W)/(2*W),pos.getY(i)/(RH-EH));
+  const c=document.createElement("canvas");c.width=512;c.height=128;const x=c.getContext("2d"),gr=x.createLinearGradient(0,0,0,128);
+  gr.addColorStop(0,"#9cc25a");gr.addColorStop(1,"#4f8a2e");x.fillStyle=gr;x.fillRect(0,0,512,128);
+  x.fillStyle="#fff";x.font="800 46px Inter,Arial,sans-serif";x.textAlign="center";x.fillText("Zaunhaus",256,112);
+  const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;
+  for(const z of [-D-.01,D+.01]){const m=new T.Mesh(tri,new T.MeshStandardMaterial({map:tx,roughness:.7,side:T.DoubleSide}));m.position.set(0,EH,z);if(z<0)m.rotation.y=Math.PI;g.add(m)}
   return g;
 }
 
