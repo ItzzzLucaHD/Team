@@ -155,7 +155,7 @@ export function start({canvas,markers,onSelect,onInside=()=>{},onDoor=()=>{},zau
     const i=hit?hit.object.userData.pin:null;onSelect(i==null?null:markers[i]);
     if(i!=null){const tp=standTop.get(i);goal.t.set(tp?tp.x:wx(markers[i].x),0,tp?tp.z:wz(markers[i].y));goal.r=Math.min(goal.r,55);clamp()}draw()};
 
-  let raf=0,alive=true,lowQ=false,fN=0,fT=0;const clock=new T.Clock();
+  let raf=0,alive=true,lowQ=false,still=false,fN=0,fT=0;const clock=new T.Clock();
   // Sparmodus: ohne Leuchteffekt, volle statt Retina-Auflösung, kleinere Schattenkarte
   const sparen=()=>{lowQ=true;bloom.enabled=false;renderer.setPixelRatio(1);sun.shadow.mapSize.set(1024,1024);
     sun.shadow.map?.dispose();sun.shadow.map=null;renderer.shadowMap.needsUpdate=true;resize()};
@@ -164,20 +164,21 @@ export function start({canvas,markers,onSelect,onInside=()=>{},onDoor=()=>{},zau
   const ro=new ResizeObserver(resize);ro.observe(canvas);
   function frame(){raf=0;if(!alive)return;
     const t=clock.getElapsedTime(),k=reduced?1:.08;
-    if(!inside&&!reduced&&!ptrs.size&&performance.now()-idle>5000)goal.th+=.0012;
+    if(!inside&&!reduced&&!still&&!ptrs.size&&performance.now()-idle>5000)goal.th+=.0012;
     let busy=false;zh?.userData.doors.forEach(d=>{const z=d.pulled?1:0;if(Math.abs(d.cur-z)>.002){d.cur+=(z-d.cur)*(reduced?1:.15);busy=true}else d.cur=z;d.m.position.x=d.s*(2.05-1.1*d.cur)});
     if(busy)renderer.shadowMap.needsUpdate=true;
     st.th+=(goal.th-st.th)*k;st.ph+=(goal.ph-st.ph)*k;st.r+=(goal.r-st.r)*k;tgt.lerp(goal.t,k);
-    if(!reduced)pins.forEach(p=>{const u=p.userData,f=(t*.8+u.phase)%1,s=1+f*u.rk;u.ring.scale.set(s,s,1);
+    if(!reduced&&!still)pins.forEach(p=>{const u=p.userData,f=(t*.8+u.phase)%1,s=1+f*u.rk;u.ring.scale.set(s,s,1);
       u.ring.material.opacity=1-f;u.mini.rotation.y=Math.sin(t*.6+u.phase)*.25});
     place();if(bloom.enabled)composer.render();else renderer.render(scene,cam);
     if(!lowQ&&++fN===30)fT=performance.now();       // nach Anlauf 60 Bilder messen; unter ~40 fps: einfachere Darstellung
     if(!lowQ&&fN===90&&(performance.now()-fT)/60>25)sparen()
-    if(busy||!reduced||Math.abs(goal.th-st.th)+Math.abs(goal.ph-st.ph)+Math.abs(goal.r-st.r)+tgt.distanceTo(goal.t)>.001)draw()}
+    if(busy||!reduced&&!still||Math.abs(goal.th-st.th)+Math.abs(goal.ph-st.ph)+Math.abs(goal.r-st.r)+tgt.distanceTo(goal.t)>.001)draw()}
   function draw(){if(!raf&&alive)raf=requestAnimationFrame(frame)}
-  // Browser ohne Grafikbeschleunigung (Software-Rendering, z. B. Firmen-PC/Remote-Desktop): gleich sparsam starten
+  // Browser ohne Grafikbeschleunigung (Software-Rendering, z. B. Citrix/Remote-Desktop): gleich sparsam starten und
+  // ohne Daueranimation, damit nur bei Bedienung neu gezeichnet (und übertragen) wird
   const gl=renderer.getContext(),dbg=gl.getExtension("WEBGL_debug_renderer_info");
-  if(/swiftshader|llvmpipe|software|basic render/i.test(dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):""))sparen();
+  if(/swiftshader|llvmpipe|software|basic render/i.test(dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):"")){still=true;sparen()}
   setLook(look);resize();place();draw();
 
   return{
