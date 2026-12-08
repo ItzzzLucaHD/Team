@@ -41,6 +41,7 @@ select:hover,input:hover,textarea:hover{border-color:var(--g2)}
 .pic{height:190px;display:grid;place-items:center;overflow:hidden;background:#fff;border-bottom:1px solid var(--line)}
 .pic img{max-height:165px;max-width:90%;object-fit:contain}.card .pic img{max-height:none;max-width:none;width:100%;height:100%;object-fit:cover}
 .body{padding:14px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card{cursor:pointer}.ntitel{all:unset;cursor:pointer;font:700 20px/1.2 var(--head)}.ntitel:focus-visible{outline:2px solid var(--g);outline-offset:2px}
 .eyebrow{color:var(--mut);font-size:12.5px;font-weight:600}.eyebrow:empty{display:none}
 .body .nr{margin:-6px 0 0}
 .kinfo{margin:0;font-size:14px;color:#3c4a44;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -399,11 +400,11 @@ const card=(it,i)=>{
   const ort=[it.ort?esc(it.ort):"",fl].filter(Boolean).join(" · ");
   return `<article class="card" style="--i:${i}"><div class="pic">${isNew(it)?`<span class="badge-new">NEU</span>`:""}
     <button class="heart" data-fav="${esc(it.id)}" aria-pressed="${FAV.has(it.id)}" aria-label="Merken"><svg><use href="#i-heart"/></svg></button>${pic(it)}</div><div class="body">
-    <span class="eyebrow">${esc([it.herst,it.kat].filter(Boolean).join(" · "))}</span><span class="nr">${esc(it.nr)}</span>
+    <span class="eyebrow">${esc([it.herst,it.kat].filter(Boolean).join(" · "))}</span><button class="nr ntitel" data-show="${esc(it.id)}">${esc(it.nr)}</button>
     ${it.info?`<p class="kinfo">${esc(it.info)}</p>`:""}
     <dl class="spec">${z("Art.-Nr.",it.art?esc(it.art):"")}${z("Format",it.format?esc(it.format):"")}${z("Farbe",it.farbe?esc(it.farbe):"")}${z("Standort",ort)}${z("Lager",it.lager?esc(it.lager):"")}</dl>
     <div class="kfoot"><span class="price">${it.preis?esc(it.preis):"Preis auf Anfrage"}</span>${it.ausgestellt?`<span class="tag ln">${ic("check")}Ausgestellt</span>`:""}</div>
-    <button class="btn cta" data-show="${esc(it.id)}">${ic("eye")}Details ansehen</button>
+    <button class="btn cta mehr" data-show="${esc(it.id)}">${ic("eye")}Details ansehen</button>
     ${canEdit?`<div class="edit"><button class="btn ghost" data-edit="${esc(it.id)}">${ic("pen")}Bearbeiten</button><button class="btn ghost" data-del="${esc(it.id)}">${ic("trash")}Löschen</button></div>`:""}
     </div></article>`};
 
@@ -414,7 +415,11 @@ const render=()=>{
   $("count").textContent=`${r.length} Artikel`;
   $("grid").innerHTML=r.length?r.map(card).join("")
     :`<div class="empty">${view==="fav"?"Noch nichts gemerkt. Tippen Sie auf das Herz eines Artikels.":"Für diese Auswahl sind noch keine Artikel eingetragen."+(canEdit?" Über „Artikel anlegen“ fügen Sie welche hinzu.":"")}</div>`;
+  mehrKnopf();
 };
+// „Details ansehen“ nur, wenn der Infotext auf der Karte abgeschnitten ist
+const mehrKnopf=()=>$("grid").querySelectorAll(".card").forEach(c=>{const t=c.querySelector(".kinfo");c.querySelector(".mehr").hidden=!(t&&t.scrollHeight>t.clientHeight+1)});
+addEventListener("resize",()=>mehrKnopf());document.fonts?.ready.then(()=>mehrKnopf());
 
 const used=()=>Object.keys(AREAS).filter(a=>ITEMS.some(i=>i.bereich===a));
 const renderHome=()=>{
@@ -534,7 +539,7 @@ const openDetails=(it,planOnly)=>{
 
 // Karten-Knöpfe
 $("grid").addEventListener("click",async e=>{
-  const b=e.target.closest("button");if(!b)return;
+  const b=e.target.closest("button")||e.target.closest(".card")?.querySelector("[data-show]");if(!b)return;
   const id=b.dataset.show||b.dataset.edit||b.dataset.del||b.dataset.fav||b.dataset.plan;
   const it=ITEMS.find(i=>i.id===id);if(!it)return;
   if(b.dataset.fav){FAV.has(id)?FAV.delete(id):FAV.add(id);saveFav();b.setAttribute("aria-pressed",FAV.has(id));updFav();if(view==="fav")render();return}
