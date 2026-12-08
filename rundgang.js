@@ -22,7 +22,7 @@ export const LOOKS={
     hemi:.15,sun:3,env:.25,bloom:0,glass:.1,exp:.85,dark:false},
 };
 
-export function start({canvas,markers,onSelect,reduced,look="nacht"}){
+export function start({canvas,markers,onSelect,onInside=()=>{},zaun=[],reduced,look="nacht"}){
   const coarse=matchMedia("(pointer: coarse)").matches;
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -31,7 +31,7 @@ export function start({canvas,markers,onSelect,reduced,look="nacht"}){
   renderer.shadowMap.autoUpdate=false;         // Szene ist statisch: Schatten nur bei Bedarf neu berechnen
   const scene=new T.Scene();scene.fog=new T.Fog("#000",150,340);
   const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
-  const cam=new T.PerspectiveCamera(30,1,.5,600);
+  const cam=new T.PerspectiveCamera(30,1,.08,600);
 
   const hemi=new T.HemisphereLight("#ffffff","#000",.4);scene.add(hemi);
   const sun=new T.DirectionalLight("#fff4e6",2);sun.position.set(-50,48,30);sun.castShadow=true;
@@ -54,9 +54,10 @@ export function start({canvas,markers,onSelect,reduced,look="nacht"}){
   const standTop=new Map(),hiStands=[];
   const PL=.14;                                 // Sockelhöhe
   const plainG=[],plinthG=[];
+  let zh=null;
   R.forEach(([x,y,w,h],i)=>{
-    if([x,y,w,h].join()===ZH.join()){const zh=zaunhaus();zh.position.set(wx(x+w/2),0,wz(y+h/2));zh.rotation.y=-Math.PI/2;scene.add(zh);
-      if(hi.has(i)){const k=hi.get(i);zh.traverse(o=>o.userData.pin=k);standTop.set(k,{y:3.55,w:0,d:0,x:zh.position.x,z:zh.position.z,zh:true})}return}
+    if([x,y,w,h].join()===ZH.join()){zh=zaunhaus(zaun);zh.position.set(wx(x+w/2),0,wz(y+h/2));zh.rotation.y=-Math.PI/2;scene.add(zh);zh.updateMatrixWorld();
+      if(hi.has(i))standTop.set(hi.get(i),{y:3.55,w:0,d:0,x:zh.position.x,z:zh.position.z,zh:true});return}
     const isHi=hi.has(i),H=isHi?.75:.28+((i*37)%3)*.07,bw=Math.max(.4,w*S-.6),bd=Math.max(.4,h*S-.6);
     const cx=wx(x+w/2),cz=wz(y+h/2),geo=new RoundedBoxGeometry(bw,H,bd,2,Math.min(.14,bw/4,bd/4));
     plinthG.push(new T.BoxGeometry(bw-.35,PL,bd-.35).translate(cx,PL/2,cz));
@@ -115,29 +116,42 @@ export function start({canvas,markers,onSelect,reduced,look="nacht"}){
   const def=()=>canvas.clientWidth<canvas.clientHeight?{th:-1.45,ph:.9,r:130}:{th:-.45,ph:.95,r:108};
   const tgt=new T.Vector3(),st=def();let goal={...def(),t:new T.Vector3()};
   if(!reduced){st.r=230;st.ph=.3;st.th-=.9}
+  // Zaunhaus innen: Kamera steht im Durchgang (p=0 Eingang … 1 Ausgang), Ziehen schaut sich um
+  let inside=false,walkP=0;
+  const DS=()=>zh.userData.D+.7,pt=u=>zh.localToWorld(new T.Vector3(0,1.4,u));
+  const walk=d=>{walkP=Math.min(1,Math.max(0,walkP+d));goal.t.copy(pt(DS()-walkP*2*DS()));draw()};
+  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const enter=()=>{inside=true;walkP=0;goal.t.copy(pt(DS()));const v=pt(DS()).sub(pt(0));
+    goal.th=st.th+wrap(Math.atan2(v.x,v.z)-st.th);goal.ph=1.5;goal.r=.3;cam.fov=60;cam.updateProjectionMatrix();pins.forEach(p=>p.visible=false);onSelect(null);onInside(true);idle=performance.now();draw()};
+  const leave=()=>{if(!inside)return;inside=false;cam.fov=30;cam.updateProjectionMatrix();zh.userData.doors.forEach(d=>d.pulled=false);paint();onInside(false)};
   const ptrs=new Map();let mode=null,last=null,moved=0,pinch0=0,idle=performance.now();
   const place=()=>{cam.position.set(tgt.x+st.r*Math.sin(st.ph)*Math.sin(st.th),tgt.y+st.r*Math.cos(st.ph),tgt.z+st.r*Math.sin(st.ph)*Math.cos(st.th));cam.lookAt(tgt)};
-  const clamp=()=>{goal.ph=Math.min(1.3,Math.max(.05,goal.ph));goal.r=Math.min(230,Math.max(16,goal.r));
+  const clamp=()=>{if(inside){goal.ph=Math.min(1.95,Math.max(1.15,goal.ph));goal.r=.3;return}goal.ph=Math.min(1.3,Math.max(.05,goal.ph));goal.r=Math.min(230,Math.max(16,goal.r));
     goal.t.x=Math.min(45,Math.max(-45,goal.t.x));goal.t.z=Math.min(28,Math.max(-28,goal.t.z))};
-  const pan=(dx,dy)=>{const k=goal.r*.0012,s=Math.sin(st.th),c=Math.cos(st.th);goal.t.x-=(dx*c+dy*s)*k;goal.t.z-=(-dx*s+dy*c)*k};
+  const pan=(dx,dy)=>{if(inside)return;const k=goal.r*.0012,s=Math.sin(st.th),c=Math.cos(st.th);goal.t.x-=(dx*c+dy*s)*k;goal.t.z-=(-dx*s+dy*c)*k};
   const down=e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;idle=performance.now();
     if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);mode="two";last={x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
     else{mode=e.button===2||e.ctrlKey||e.shiftKey?"pan":"rot";last={x:e.clientX,y:e.clientY}}};
   const move=e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});idle=performance.now();
     if(mode==="two"&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
-      goal.r*=pinch0/d;pinch0=d;pan(m.x-last.x,m.y-last.y);last=m;moved+=10}
+      if(inside)walk((d-pinch0)*.004);else goal.r*=pinch0/d;pinch0=d;pan(m.x-last.x,m.y-last.y);last=m;moved+=10}
     else if(last){const dx=e.clientX-last.x,dy=e.clientY-last.y;moved+=Math.abs(dx)+Math.abs(dy);last={x:e.clientX,y:e.clientY};
       if(mode==="pan")pan(dx,dy);else{goal.th-=dx*.006;goal.ph-=dy*.005}}
     clamp();draw()};
   const up=e=>{ptrs.delete(e.pointerId);idle=performance.now();if(ptrs.size===0){if(moved<6&&mode!=="two")pick(e);mode=null;last=null}else{const p=[...ptrs.values()][0];mode="rot";last={...p}}};
-  const wheel=e=>{e.preventDefault();idle=performance.now();goal.r*=Math.exp(e.deltaY*.0012);clamp();draw()};
+  const wheel=e=>{e.preventDefault();idle=performance.now();if(inside)walk(-e.deltaY*.0015);else goal.r*=Math.exp(e.deltaY*.0012);clamp();draw()};
   canvas.addEventListener("pointerdown",down);canvas.addEventListener("pointermove",move);
   canvas.addEventListener("pointerup",up);canvas.addEventListener("pointercancel",up);
   canvas.addEventListener("wheel",wheel,{passive:false});canvas.addEventListener("contextmenu",e=>e.preventDefault());
 
   const ray=new T.Raycaster(),nd=new T.Vector2();
   const pick=e=>{const r=canvas.getBoundingClientRect();nd.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
-    ray.setFromCamera(nd,cam);const hit=ray.intersectObjects(scene.children,true).find(h=>h.object.userData.pin!=null&&pins[h.object.userData.pin].visible);
+    ray.setFromCamera(nd,cam);
+    if(inside){const h=ray.intersectObjects(zh.children,true)[0],di=h?.object.userData.door,d=zh.userData.doors[di];
+      zh.userData.doors.forEach(o=>o.pulled=o===d);   // angetippte Tür heraus, alle anderen zurück
+      onSelect(d?.ids.length?{label:`Zaunhaus · Tür ${d.nr}`,ids:d.ids}:null);draw();return}
+    const hit=ray.intersectObjects(scene.children,true).find(h=>h.object.userData.zh||h.object.userData.pin!=null&&pins[h.object.userData.pin].visible);
+    if(hit?.object.userData.zh)return enter();
     const i=hit?hit.object.userData.pin:null;onSelect(i==null?null:markers[i]);
     if(i!=null){const tp=standTop.get(i);goal.t.set(tp?tp.x:wx(markers[i].x),0,tp?tp.z:wz(markers[i].y));goal.r=Math.min(goal.r,55);clamp()}draw()};
 
@@ -147,27 +161,30 @@ export function start({canvas,markers,onSelect,reduced,look="nacht"}){
   const ro=new ResizeObserver(resize);ro.observe(canvas);
   function frame(){raf=0;if(!alive)return;
     const t=clock.getElapsedTime(),k=reduced?1:.08;
-    if(!reduced&&!ptrs.size&&performance.now()-idle>5000)goal.th+=.0012;
+    if(!inside&&!reduced&&!ptrs.size&&performance.now()-idle>5000)goal.th+=.0012;
+    let busy=false;zh?.userData.doors.forEach(d=>{const z=d.pulled?1:0;if(Math.abs(d.cur-z)>.002){d.cur+=(z-d.cur)*(reduced?1:.15);busy=true}else d.cur=z;d.m.position.x=d.s*(2.05-1.1*d.cur)});
+    if(busy)renderer.shadowMap.needsUpdate=true;
     st.th+=(goal.th-st.th)*k;st.ph+=(goal.ph-st.ph)*k;st.r+=(goal.r-st.r)*k;tgt.lerp(goal.t,k);
     if(!reduced)pins.forEach(p=>{const u=p.userData,f=(t*.8+u.phase)%1,s=1+f*u.rk;u.ring.scale.set(s,s,1);
       u.ring.material.opacity=1-f;u.mini.rotation.y=Math.sin(t*.6+u.phase)*.25});
     place();if(bloom.enabled)composer.render();else renderer.render(scene,cam);
     if(!lowQ&&++fN===30)fT=performance.now();       // nach Anlauf 60 Bilder messen; unter ~40 fps: einfachere Darstellung
     if(!lowQ&&fN===90&&(performance.now()-fT)/60>25){lowQ=true;bloom.enabled=false;renderer.setPixelRatio(1);resize()}
-    if(!reduced||Math.abs(goal.th-st.th)+Math.abs(goal.ph-st.ph)+Math.abs(goal.r-st.r)+tgt.distanceTo(goal.t)>.001)draw()}
+    if(busy||!reduced||Math.abs(goal.th-st.th)+Math.abs(goal.ph-st.ph)+Math.abs(goal.r-st.r)+tgt.distanceTo(goal.t)>.001)draw()}
   function draw(){if(!raf&&alive)raf=requestAnimationFrame(frame)}
   setLook(look);resize();place();draw();
 
   return{
-    top(){goal.ph=.05;goal.th=0;goal.r=canvas.clientWidth<canvas.clientHeight?150:98;goal.t.set(0,0,0);idle=performance.now()+6e4;draw()},
-    reset(){goal={...def(),t:new T.Vector3()};idle=performance.now();draw()},
+    top(){leave();goal.ph=.05;goal.th=0;goal.r=canvas.clientWidth<canvas.clientHeight?150:98;goal.t.set(0,0,0);idle=performance.now()+6e4;draw()},
+    reset(){leave();goal={...def(),t:new T.Vector3()};idle=performance.now();draw()},
     where(i){const v=new T.Vector3();pins[i].getWorldPosition(v);v.y=(standTop.get(i)?.y||0)+.6;v.project(cam);const r=canvas.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},
     // Bereich hervorheben (null = alle); Kamera rahmt die passenden Stände
-    filter(b){filt=b||null;paint();const ks=markers.map((m,k)=>k).filter(k=>!filt||(markers[k].bereiche||[markers[k].bereich]).includes(filt));
+    filter(b){leave();filt=b||null;paint();const ks=markers.map((m,k)=>k).filter(k=>!filt||(markers[k].bereiche||[markers[k].bereich]).includes(filt));
       if(filt&&ks.length){const c=new T.Vector3();ks.forEach(k=>{const tp=standTop.get(k);c.x+=tp?tp.x:wx(markers[k].x);c.z+=tp?tp.z:wz(markers[k].y)});
         goal.t.set(c.x/ks.length,0,c.z/ks.length);goal.r=Math.max(45,Math.min(goal.r,ks.length>1?90:55));clamp()}
       else goal={...def(),t:new T.Vector3()};idle=performance.now();draw()},
-    look:setLook,
+    look:setLook,enter,leave,
+    pull(i){if(inside){const d=zh.userData.doors[i];d.pulled=!d.pulled;draw()}},
     stop(){alive=false;cancelAnimationFrame(raf);ro.disconnect();composer.dispose?.();pmrem.dispose();scene.environment?.dispose();
       scene.traverse(o=>{o.geometry?.dispose();[].concat(o.material||[]).forEach(m=>{m.map?.dispose();m.alphaMap?.dispose();m.dispose()})});renderer.dispose()}
   };
@@ -189,17 +206,29 @@ function model(bereich,s){
   return g;
 }
 
-// Zaunhaus nach Fotos: zwei Schuppen, offener Durchgang mit Schiebe-Elementen, Satteldach (links dunkel, rechts rot), Giebelschild
-function zaunhaus(){
+// Zaunhaus nach Fotos: zwei Schuppen mit Schiebe-Elementen (in den Wänden, zum Durchgang herausziehbar), Satteldach links dunkel/rechts rot, Giebelschild
+// Nummern der Zaun-Artikel je Schiebetür, vom Eingang nach hinten; links = dunkler Schuppen
+const ZH_TUEREN={links:[],rechts:[]};
+function zaunhaus(zaun){
   const g=new T.Group(),mat=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.6,...o});
-  const box=(w,h,d,m,x,y,z)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;g.add(b);return b};
-  const zink=mat("#b9bfc3",{metalness:.6,roughness:.4}),holz=mat("#8a5a35",{roughness:.8});
-  const W=2.8,D=1.9,EH=2.35,RH=3.5;              // halbe Breite/Tiefe, Traufe, First
-  box(1.5,EH,D*2,mat("#4b5257"),-2.05,EH/2,0);box(1.5,EH,D*2,mat("#aab1b6"),2.05,EH/2,0);
-  for(const x of [-1.3,1.3])for(const z of [-D,D])box(.12,EH,.12,zink,x,EH/2,z);
-  box(2.6,.12,D*2,zink,0,EH-.06,0);               // Laufschienen oben
-  for(const s of [-1,1])for(let i=0;i<5;i++){const x=s*(.5+i*.18);
-    box(.05,2.05,D*2-.3,holz,x,1.1,0);box(.07,2.15,.07,zink,x,1.1,D-.15);box(.07,2.15,.07,zink,x,1.1,-D+.15)}
+  const box=(w,h,d,m,x,y,z,p=g)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;p.add(b);return b};
+  const zink=mat("#b9bfc3",{metalness:.6,roughness:.4}),holz=[mat("#8a5a35",{roughness:.8}),mat("#7a4e2e",{roughness:.8}),mat("#95653d",{roughness:.8})];
+  const W=2.8,D=1.9,EH=2.35,RH=3.5,N=10;          // halbe Breite/Tiefe, Traufe, First, Türen je Seite
+  [[-1,"#4b5257"],[1,"#aab1b6"]].forEach(([s,c])=>{const m=mat(c);
+    box(.05,EH,D*2,m,s*2.78,EH/2,0);box(1.5,EH,.05,m,s*2.05,EH/2,D);box(1.5,EH,.05,m,s*2.05,EH/2,-D);
+    box(.06,.25,D*2,m,s*1.32,EH-.125,0);box(1.5,.06,D*2,zink,s*2.05,.03,0)});
+  box(2.6,.12,D*2,zink,0,EH-.06,0);for(const x of [-1.3,1.3])for(const z of [-D,D])box(.12,EH,.12,zink,x,EH/2,z);
+  // shortcut: ohne Zuordnung kommen die Zaun-Artikel der Reihe nach auf die linke Seite – ZH_TUEREN füllen, sobald die Belegung bekannt ist
+  const T0=ZH_TUEREN.links.length||ZH_TUEREN.rechts.length?ZH_TUEREN:{links:[...new Set(zaun.map(a=>a.nr).filter(Boolean))].sort(),rechts:[]};
+  const doors=[];
+  [[-1,"links"],[1,"rechts"]].forEach(([s,seite])=>{for(let i=0;i<N;i++){const z=D-.3-i*(2*D-.6)/(N-1),nr=T0[seite][i]||"",arts=zaun.filter(a=>a.nr===nr);
+    const m=new T.Group();m.position.set(s*2.05,0,z);g.add(m);const k=doors.length;
+    box(1.4,.06,.05,zink,0,2.17,0,m);box(1.4,.06,.05,zink,0,.12,0,m);box(.06,2.1,.05,zink,-.67,1.14,0,m);box(.06,2.1,.05,zink,.67,1.14,0,m);
+    box(1.28,1.98,.025,holz[i%3],0,1.14,0,m);box(.03,.4,.07,zink,-s*.72,1.15,0,m);
+    if(nr){const c=new T.Mesh(new T.PlaneGeometry(.8,.56),new T.MeshBasicMaterial({map:karte(nr,arts[0]),toneMapped:false,transparent:true}));
+      for(const f of [1,-1]){const q=c.clone();q.position.set(-s*.2,1.35,f*.03);if(f<0)q.rotation.y=Math.PI;m.add(q)}
+      const pl=new T.Mesh(new T.PlaneGeometry(.34,.15),new T.MeshBasicMaterial({map:schild(nr),toneMapped:false}));pl.position.set(s*1.285,EH-.13,z);pl.rotation.y=-s*Math.PI/2;g.add(pl)}
+    m.traverse(o=>o.userData.door=k);doors.push({m,s,nr,ids:arts.map(a=>a.id),pulled:false,cur:0})}});
   const run=W+.25,len=Math.hypot(run,RH-EH)+.05,a=Math.atan2(RH-EH,run);
   [[-1,"#2f3336"],[1,"#8e3b2a"]].forEach(([s,c])=>{const b=box(len,.1,D*2+.5,mat(c),s*run/2,(EH+RH)/2+.05,0);b.rotation.z=-s*a});
   const tri=new T.ShapeGeometry(new T.Shape([new T.Vector2(-W,0),new T.Vector2(W,0),new T.Vector2(0,RH-EH)]));
@@ -209,8 +238,17 @@ function zaunhaus(){
   x.fillStyle="#fff";x.font="800 46px Inter,Arial,sans-serif";x.textAlign="center";x.fillText("Zaunhaus",256,112);
   const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;
   for(const z of [-D-.01,D+.01]){const m=new T.Mesh(tri,new T.MeshStandardMaterial({map:tx,roughness:.7,side:T.DoubleSide}));m.position.set(0,EH,z);if(z<0)m.rotation.y=Math.PI;g.add(m)}
+  g.traverse(o=>{if(o.userData.door==null)o.userData.zh=true});g.userData={doors,D};
   return g;
 }
+const tex=(w,h,f)=>{const c=document.createElement("canvas");c.width=w;c.height=h;f(c.getContext("2d"));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
+// Kärtchen auf der Schiebetür
+const karte=(nr,a)=>tex(512,358,x=>{x.fillStyle="#fff";x.beginPath();x.roundRect(0,0,512,358,24);x.fill();x.fillStyle="#F26522";x.fillRect(0,0,512,14);
+  x.fillStyle="#1b2a24";x.font="800 104px Inter,Arial,sans-serif";x.fillText(nr,32,132);x.fillStyle="#5d6b65";x.font="600 34px Inter,Arial,sans-serif";
+  const z=a?[a.herst,a.kat,a.preis||"Preis auf Anfrage"].filter(Boolean):["Noch kein Artikel eingetragen"];
+  z.forEach((t,i)=>{let s=t;while(x.measureText(s).width>450&&s.length>3)s=s.slice(0,-2)+"…";x.fillText(s,32,190+i*44)});
+  if(a){x.fillStyle="#0E3B2C";x.font="700 28px Inter,Arial,sans-serif";x.fillText("Antippen für Details",32,336)}});
+const schild=nr=>tex(256,112,x=>{x.fillStyle="#0E3B2C";x.fillRect(0,0,256,112);x.fillStyle="#fff";x.font="800 72px Inter,Arial,sans-serif";x.textAlign="center";x.fillText(nr,128,84)});
 
 function label(text,bg,fg){
   const c=document.createElement("canvas"),x=c.getContext("2d"),f=64,font=`800 ${f}px "Barlow Condensed",Impact,sans-serif`;
