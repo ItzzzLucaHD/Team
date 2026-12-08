@@ -109,18 +109,31 @@ form.art textarea{min-height:80px}
 /* Bei "Bewegung reduzieren" (z. B. Windows-Animationen aus): sanftes Einblenden statt Bewegung */
 @media(prefers-reduced-motion:reduce){*,::before,::after,::backdrop{animation-name:fade!important}.tabs .wrap::after,.btn,select,input,textarea{transition-duration:.01s!important}}
 /* Startseite */
-.home{flex:1 0 auto;background:var(--g);color:#fff;padding:28px 0 32px}
-.home h1{font:700 clamp(24px,3vw,32px)/1.2 var(--head);margin:0 0 4px}
-.home .wrap>p{color:var(--sub);margin:0 0 20px;font-size:16px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
-.tile{display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:6px;background:var(--g2);border:1px solid #ffffff2e;cursor:pointer;color:#fff;text-align:left;font:inherit}
-.tile:hover{border-color:var(--lime);background:#1a5240}
-.tname{display:flex;gap:12px;align-items:center;padding:14px 16px}.tbild{display:block;height:150px;background:#fff}.tbild img{width:100%;height:100%;object-fit:cover;display:block}
-.hbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.hbtns .btn{margin:0;height:46px;padding:0 20px;font:600 15px var(--head)}
-#neu-box h2{font:700 22px/1.2 var(--head);margin:36px 0 14px}#neu-box .grid{margin-bottom:0;color:var(--ink)}
-.tile svg.bg{flex:none;width:36px;height:36px;fill:none;stroke:var(--lime);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.tile span{font:600 16px/1.2 var(--head);display:block}
-.tile small{color:var(--sub);font-size:13px}
+.home{flex:1 0 auto;padding:44px 0 48px}
+.hhero{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center}
+.home h1{font:700 clamp(28px,3.4vw,40px)/1.1 var(--head);margin:0 0 12px}
+.hhero p{color:var(--mut);margin:0 0 24px;font-size:18px}
+.hfotos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hfotos:empty{display:none}
+.hfotos button{height:170px;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;cursor:pointer}
+.hfotos button:hover{border-color:var(--g)}.hfotos img{width:100%;height:100%;object-fit:contain;display:block}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px}.hbtns .btn{margin:0;height:46px;padding:0 20px;font:600 15px var(--head)}
+.hbtns .ghost{border-color:var(--g);color:var(--g)}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;margin:36px 0 0}
+.tile{display:inline-flex;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:0 16px;min-height:44px;font:700 15px var(--head);color:var(--ink);cursor:pointer}
+.tile:hover{border-color:var(--g)}.tile .i{color:var(--o)}.tile small{color:var(--mut);font-weight:500;font-size:15px;margin-left:4px}
+.tile.on{background:var(--g);border-color:var(--g);color:#fff}.tile.on .i{color:var(--lime)}.tile.on small{color:var(--sub)}
+#neu-box h2{font:700 22px/1.2 var(--head);margin:36px 0 16px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.mini .pic{height:150px}.mini .body{padding:12px 14px 14px;display:block}.mini .ntitel{display:block;font-size:22px;margin:2px 0}
+.mini small{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:13.5px}
+@media(max-width:700px){
+ .home{padding:16px 0 32px}.hhero{display:flex;flex-direction:column-reverse;gap:20px}
+ .hfotos{width:100%;grid-template-columns:repeat(4,1fr);gap:8px}.hfotos button{height:auto;aspect-ratio:1;border-radius:8px}
+ .home h1{font-size:28px}.hhero p{font-size:16px;margin-bottom:18px}.hbtns .btn{width:100%}
+ .tiles{margin-top:24px}#neu-box h2{font-size:20px;margin:28px 0 12px}
+ .hgrid{display:flex;overflow-x:auto;gap:12px;margin:0 calc(-1*max(3vw,16px));padding:0 max(3vw,16px) 8px;scroll-snap-type:x mandatory;scroll-padding:0 max(3vw,16px)}
+ .hgrid .card{flex:0 0 72%;scroll-snap-align:start}
+}
 
 /* Reiter-Icons */
 .tabs button{display:flex;gap:8px;align-items:center}.tabs button .i{width:19px;height:19px;color:var(--lime)}
@@ -237,9 +250,10 @@ footer{margin-top:auto;background:var(--g);color:var(--sub);padding:22px 0;font-
 </defs></svg>
 <header><div class="wrap"><button class="logo" id="logo" aria-label="Zur Startseite">team</button><div class="hbtns"><button class="merk" id="suche" aria-pressed="false" hidden><svg class="i"><use href="#i-search"/></svg><span>Artikelsuche</span></button><button class="merk" id="d3"><svg class="i"><use href="#i-cube"/></svg><span>3D-Ausstellung</span></button><button class="merk" id="merk" aria-pressed="false"><svg class="i"><use href="#i-heart"/></svg><span>Merkliste</span><b id="mcount">0</b></button></div></div></header>
 <nav class="tabs" aria-label="Bereiche"><div class="wrap" id="tabs"></div></nav>
-<section class="home" id="home" hidden><div class="wrap"><h1>Willkommen in unserer Ausstellung</h1><p>Fliesen, Zäune, Dach und mehr – zum Anfassen bei team baucenter Eggebek.</p><div class="tiles" id="tiles"></div>
-<div class="hbtns"><button class="btn cta" id="d3b" style="padding:0 20px"><svg class="i"><use href="#i-cube"/></svg>3D-Rundgang starten</button><button class="btn add" id="new2" hidden><svg class="i"><use href="#i-plus"/></svg>Artikel anlegen</button></div>
-<div id="neu-box" hidden><h2>Zuletzt hinzugefügt</h2><div class="grid" id="neu-grid"></div></div></div></section>
+<section class="home" id="home" hidden><div class="wrap"><div class="hhero"><div><h1>Willkommen in unserer Ausstellung</h1><p>Fliesen, Zäune, Dach und mehr – zum Anfassen bei team baucenter Eggebek.</p>
+<div class="hbtns"><button class="btn cta" id="d3b"><svg class="i"><use href="#i-cube"/></svg>3D-Rundgang starten</button><button class="btn ghost" id="new2" hidden><svg class="i"><use href="#i-plus"/></svg>Artikel anlegen</button></div>
+</div><div class="hfotos" id="hfotos"></div></div><div class="tiles" id="tiles"></div>
+<div id="neu-box" hidden><h2>Neu in der Ausstellung</h2><div class="hgrid" id="neu-grid"></div></div></div></section>
 <section class="hero" id="hero"><div class="wrap"><h1 id="title"></h1><p id="sub"></p></div></section>
 <div id="such-v" hidden><section class="such"><div class="wrap"><h1>Artikelsuche</h1><p>Unser gesamtes Sortiment – nur für Mitarbeiter sichtbar. Tipp: Ein Klick auf eine Artikelnummer kopiert sie.</p>
   <div class="sbar"><input id="s-q" type="search" placeholder="Artikelnummer, Bezeichnung, Hersteller …" aria-label="Im Sortiment suchen" autocomplete="off"><button class="btn" id="s-neu" hidden><svg class="i"><use href="#i-plus"/></svg>Artikel hinzufügen</button></div></div></section>
@@ -422,20 +436,25 @@ const render=()=>{
   mehrKnopf();
 };
 // „Details ansehen“ nur, wenn der Infotext auf der Karte abgeschnitten ist
-const mehrKnopf=()=>document.querySelectorAll(".card").forEach(c=>{const t=c.querySelector(".kinfo");c.querySelector(".mehr").hidden=!(t&&t.scrollHeight>t.clientHeight+1)});
+const mehrKnopf=()=>document.querySelectorAll(".card:not(.mini)").forEach(c=>{const t=c.querySelector(".kinfo");c.querySelector(".mehr").hidden=!(t&&t.scrollHeight>t.clientHeight+1)});
 addEventListener("resize",()=>mehrKnopf());document.fonts?.ready.then(()=>mehrKnopf());
 
 const used=()=>Object.keys(AREAS).filter(a=>ITEMS.some(i=>i.bereich===a));
 // Kachelbild: erstes Foto eines Artikels aus dem Bereich
-const tbild=a=>{const it=ITEMS.find(x=>x.bereich===a&&imgs(x).length);return it?`<span class="tbild"><img src="${BILD(imgs(it)[0])}" alt="" loading="lazy"></span>`:""};
+const mini=it=>{const l=imgs(it);
+  return `<article class="card mini"><div class="pic"><span class="badge-new">NEU</span><button class="heart" data-fav="${esc(it.id)}" aria-pressed="${FAV.has(it.id)}" aria-label="Merken"><svg><use href="#i-heart"/></svg></button>${l.length?img(l[0],it):`<span class="nopic">${ic("img")}</span>`}</div>
+    <div class="body"><span class="eyebrow">${esc([it.herst,(it.kat||"").split(" (")[0]].filter(Boolean).join(" · "))}</span><button class="nr ntitel" data-show="${esc(it.id)}">${esc(it.nr)}</button>
+    ${it.format||it.farbe?`<small>${it.format?ic("ruler"):""}${esc([it.format,it.farbe].filter(Boolean).join(" · "))}</small>`:""}</div></article>`};
 const renderHome=()=>{
   const u=used();
-  $("tiles").innerHTML=u.length?u.map((a,i)=>`<button class="tile" style="--i:${i}" data-a="${esc(a)}">${tbild(a)}<div class="tname"><svg class="bg" viewBox="0 0 24 24"><use href="#i-${ICON[a]}"/></svg><div><span>${esc(a)}</span><small>${ITEMS.filter(x=>x.bereich===a).length} Artikel</small></div></div></button>`).join("")
-    :`<p>Hier sind bald unsere Ausstellungsstücke zu sehen.</p>`;
-  const neu=[...ITEMS].sort((x,y)=>(y.erstellt||y.geaendert||0)-(x.erstellt||x.geaendert||0)).slice(0,8);
-  $("neu-box").hidden=!neu.length;$("neu-grid").innerHTML=neu.map(card).join("");mehrKnopf();
+  $("tiles").innerHTML=u.map((a,i)=>`<button class="tile${i?"":" on"}" data-a="${esc(a)}">${ic(ICON[a])}${esc(a)}<small>${ITEMS.filter(x=>x.bereich===a).length}</small></button>`).join("")
+    +`<button class="tile" data-merk="1">${ic("heart")}Merkliste<small>${FAV.size}</small></button>`;
+  // vier Fotos, möglichst aus verschiedenen Artikeln
+  $("hfotos").innerHTML=ITEMS.filter(x=>imgs(x).length).slice(0,4).map(x=>`<button data-show="${esc(x.id)}" aria-label="${esc([x.herst,x.nr].filter(Boolean).join(" "))} ansehen"><img src="${BILD(imgs(x)[0])}" alt="" loading="lazy"></button>`).join("");
+  if(!u.length)$("tiles").insertAdjacentHTML("afterbegin",`<p>Hier sind bald unsere Ausstellungsstücke zu sehen.</p>`);
+  const neu=ITEMS.filter(isNew).sort((x,y)=>(y.erstellt||y.geaendert||0)-(x.erstellt||x.geaendert||0)).slice(0,10);
+  $("neu-box").hidden=!neu.length;$("neu-grid").innerHTML=neu.map(mini).join("");
 };
-
 const show=v=>{view=v;$("home").hidden=v!=="home";$("hero").hidden=$("cat").hidden=v==="home"||v==="such";$("such-v").hidden=v!=="such";$("suche").setAttribute("aria-pressed",v==="such");
   document.querySelector(".filters").hidden=v==="fav";$("merk").setAttribute("aria-pressed",v==="fav");markTab();};
 const setHero=(t,sub)=>{$("title").textContent=t;$("sub").textContent=sub};
@@ -461,11 +480,12 @@ const moveInd=()=>{const b=$("tabs").querySelector("[aria-pressed=true]");
   b?.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"})};
 addEventListener("resize",moveInd);document.fonts?.ready.then(moveInd);
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;b.dataset.a?setArea(b.dataset.a):goHome()});
-$("tiles").addEventListener("click",e=>{const b=e.target.closest(".tile");if(b){setArea(b.dataset.a);scrollTo({top:0})}});
+$("tiles").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)return;if(b.dataset.merk)return goFav();setArea(b.dataset.a);scrollTo({top:0})});
+$("hfotos").addEventListener("click",e=>{const it=ITEMS.find(i=>i.id===e.target.closest("[data-show]")?.dataset.show);if(it)openDetails(it)});
 $("logo").addEventListener("click",goHome);
 $("merk").addEventListener("click",goFav);
 document.querySelector(".filters").addEventListener("input",render);
-const updFav=()=>{$("mcount").textContent=FAV.size};
+const updFav=()=>{$("mcount").textContent=FAV.size;const m=document.querySelector("[data-merk] small");if(m)m.textContent=FAV.size};
 
 // Fotos: Punkte beim Wischen mitführen
 document.addEventListener("scroll",e=>{const c=e.target;if(!c.classList?.contains("carousel"))return;
