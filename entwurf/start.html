@@ -38,6 +38,18 @@ h1{font-size:40px;line-height:1.1;margin:0 0 12px;letter-spacing:-.01em}h2{font-
 .chip{display:inline-flex;gap:8px;align-items:center}.chip .i{color:var(--o)}.chip.on .i{color:var(--l)}
 .btn .i{stroke-width:2.2}.c .hz{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 4px #0002}
 .c em{display:flex;gap:6px;align-items:center}.c em .i{color:var(--mut)}h2{display:flex;gap:10px;align-items:center}h2 .i{color:var(--o)}
+@media(max-width:700px){
+ body{padding-bottom:72px}.top{padding:0 16px;height:56px}.top b{font-size:16px}.w{padding:0 16px}
+ .top .r{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--g);margin:0;height:64px;justify-content:space-around;gap:0;border-top:1px solid #ffffff22}
+ .top .r span{flex-direction:column;gap:3px;font-size:11px;opacity:.75}.top .r span.on{opacity:1}
+ #a .hero{display:flex;flex-direction:column-reverse;gap:20px;padding:16px 0 24px}
+ #a .col{width:100%;grid-template-columns:repeat(4,1fr);gap:8px}#a .col .img{height:auto;aspect-ratio:1;border-radius:8px}
+ h1{font-size:28px}#a p.l{font-size:16px;margin-bottom:18px}
+ #a .hero .btn{width:100%;justify-content:center;margin:0 0 10px}
+ #a .chips{margin-bottom:24px}h2{font-size:20px;margin-bottom:12px}
+ .cards{display:flex;overflow-x:auto;gap:12px;margin:0 -16px;padding:0 16px 8px;scroll-snap-type:x mandatory;scroll-padding:0 16px}
+ .cards .c{flex:0 0 72%;scroll-snap-align:start}.c .img{height:140px}
+}
 </style></head><body><svg width="0" height="0" style="position:absolute"><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s-6.8-6-6.8-11.6a6.8 6.8 0 0 1 13.6 0c0 5.6-6.8 11.6-6.8 11.6z"/><circle cx="12" cy="9.9" r="2.4"/></symbol>
 <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2.8 20.2 7v10L12 21.2 3.8 17V7z"/><path d="M3.8 7 12 11.2 20.2 7M12 11.2v10M8 4.9l8.2 4.2"/></symbol>
 <symbol id="i-ruler" viewBox="0 0 24 24"><rect x="2.5" y="7.5" width="19" height="9" rx="1.8"/><path d="M6.5 7.5V11M10.5 7.5v2.2M14.5 7.5V11M18.5 7.5v2.2"/></symbol>
