@@ -156,6 +156,7 @@ form.art textarea{min-height:80px}
 /* Hallenplan */
 .planbox{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
 .planbox img{display:block;width:100%;height:auto}
+.planbox.crop{height:280px;cursor:zoom-in}.crop .pl{position:absolute;width:865px;height:504px;left:clamp(100% - 865px,50% - 8.65px*var(--x),0px);top:clamp(280px - 504px,140px - 5.04px*var(--y),0px)}
 .planbox .pin,.planbox .ring{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%}
 .planbox .pin{background:var(--o);border:3px solid #fff;box-shadow:0 2px 6px #0006}
 .planbox .ring{border:3px solid var(--o);animation:ring 1.6s infinite}
@@ -169,7 +170,7 @@ form.art textarea{min-height:80px}
 @media(max-width:600px){.dpic{height:240px}.dpic img{max-height:220px}}
 .dsec{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .dsec h3{font:700 16px var(--head);margin:0 0 10px;display:flex;gap:8px;align-items:center}.dsec h3 .i{color:var(--g2)}
-.qrrow{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center}
+
 .qr{width:132px;height:132px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px}.qr svg{width:100%;height:100%;display:block}
 .contact{display:grid;gap:8px;margin-bottom:10px}
 .contact a{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;min-height:44px;overflow-wrap:anywhere}
@@ -196,7 +197,7 @@ a.btn{text-decoration:none}
 footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fname{margin-right:auto}
 @media(max-width:600px){.fname{flex-basis:100%;margin-bottom:4px}footer .fbtn{flex:1 1 calc(50% - 4px)}}
 .fbtn{background:none;border:1px solid #ffffff40;color:var(--sub);border-radius:5px;padding:6px 12px;margin:0;cursor:pointer;font:inherit;min-height:36px}
-@media(max-width:600px){.qrrow{grid-template-columns:1fr}.merk span{display:none}}
+@media(max-width:600px){.merk span{display:none}}
 /* 3D-Ausstellung */
 .hbtns{display:flex;gap:8px}
 .v3d{position:fixed;inset:0;z-index:50;background:#F5F7F6;animation:fade .35s ease}
@@ -216,6 +217,21 @@ footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fname{margi
 .v3d-info .it .btn{margin:0;padding:0 14px;flex:none}
 @media(max-width:600px){.v3d-bar h2{font-size:20px}.v3d-bar button span{display:none}.v3d-info{top:auto;bottom:60px}}
 footer{margin-top:auto;background:var(--g);color:var(--sub);padding:22px 0;font-size:13px;border-top:6px solid var(--lime)}
+#druck{display:none}
+@media print{
+ @page{size:A4 landscape;margin:0}
+ body>*:not(#druck){display:none!important}body{background:#fff;display:block}
+ #druck{display:grid;grid-template-columns:148.5mm 148.5mm;grid-auto-rows:105mm}
+ .etk{box-sizing:border-box;padding:8mm 9mm;border:.2mm dashed #bbb;display:flex;flex-direction:column;break-inside:avoid;font-family:Inter,Arial,sans-serif;color:#000}
+ .etk:nth-child(4n+1){break-before:page}
+ .ek{display:flex;justify-content:space-between;align-items:center;font:600 11pt Inter,Arial;color:#444}
+ .elogo{background:#0E3B2C;color:#fff;font:700 13pt Inter,Arial;padding:1mm 3mm;border-radius:1mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .em{flex:1;display:flex;gap:6mm;margin-top:4mm}.em>div:first-child{flex:1}
+ .etk h2{font:800 26pt/1.05 Inter,Arial;margin:0}.etk p{margin:1.5mm 0 0;font-size:11pt}
+ .etk dl{display:grid;grid-template-columns:auto 1fr;gap:1mm 4mm;margin:4mm 0 0;font-size:11pt}.etk dt{color:#555}.etk dd{margin:0;font-weight:700}
+ .eqr{width:32mm;text-align:center}.eqr svg{width:32mm;height:32mm}.eqr small{font-size:8pt;color:#555}
+ .ep{font:800 20pt Inter,Arial;color:#0E3B2C;border-top:.4mm solid #0E3B2C;padding-top:2mm}
+}
 </style>
 </head>
 <body>
@@ -246,6 +262,7 @@ footer{margin-top:auto;background:var(--g);color:var(--sub);padding:22px 0;font-
 <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2.8 20.2 7.4v9.2L12 21.2l-8.2-4.6V7.4z"/><path d="M3.8 7.4 12 12l8.2-4.6M12 12v9.2"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
 <symbol id="i-eye2" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.2"/><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8.5V3.5h10v5"/><rect x="3.5" y="8.5" width="17" height="8" rx="1.8"/><path d="M7 14h10v6.5H7z"/></symbol>
 <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 8.9"/><path d="M4.5 4.5v4.4h4.4"/></symbol>
 </defs></svg>
 <header><div class="wrap"><button class="logo" id="logo" aria-label="Zur Startseite">team</button><div class="hbtns"><button class="merk" id="suche" aria-pressed="false" hidden><svg class="i"><use href="#i-search"/></svg><span>Artikelsuche</span></button><button class="merk" id="d3"><svg class="i"><use href="#i-cube"/></svg><span>3D-Ausstellung</span></button><button class="merk" id="merk" aria-pressed="false"><svg class="i"><use href="#i-heart"/></svg><span>Merkliste</span><b id="mcount">0</b></button></div></div></header>
@@ -254,7 +271,7 @@ footer{margin-top:auto;background:var(--g);color:var(--sub);padding:22px 0;font-
 <div class="hbtns"><button class="btn cta" id="d3b"><svg class="i"><use href="#i-cube"/></svg>3D-Rundgang starten</button><button class="btn ghost" id="new2" hidden><svg class="i"><use href="#i-plus"/></svg>Artikel anlegen</button></div>
 </div><div class="hfotos" id="hfotos"></div></div><div class="tiles" id="tiles"></div>
 <div id="neu-box" hidden><h2>Neu in der Ausstellung</h2><div class="hgrid" id="neu-grid"></div></div></div></section>
-<section class="hero" id="hero"><div class="wrap"><h1 id="title"></h1><p id="sub"></p></div></section>
+<section class="hero" id="hero"><div class="wrap"><h1 id="title"></h1><p id="sub"></p><button class="merk intern" id="etik-alle" hidden style="margin-top:14px"><svg class="i"><use href="#i-print"/></svg>Etiketten für die Merkliste drucken</button></div></section>
 <div id="such-v" hidden><section class="such"><div class="wrap"><h1>Artikelsuche</h1><p>Unser gesamtes Sortiment – nur für Mitarbeiter sichtbar. Tipp: Ein Klick auf eine Artikelnummer kopiert sie.</p>
   <div class="sbar"><input id="s-q" type="search" placeholder="Artikelnummer, Bezeichnung, Hersteller …" aria-label="Im Sortiment suchen" autocomplete="off"><button class="btn" id="s-neu" hidden><svg class="i"><use href="#i-plus"/></svg>Artikel hinzufügen</button></div></div></section>
   <div class="wrap" id="s-main"><p class="count" id="s-count" aria-live="polite"></p><div class="sliste" id="s-liste"></div></div></div>
@@ -348,6 +365,7 @@ footer{margin-top:auto;background:var(--g);color:var(--sub);padding:22px 0;font-
 </form></dialog>
 <div id="toast" role="status" hidden></div>
 <div id="kbar" role="status" hidden>Kundenansicht – so sieht ein Kunde die Seite<button type="button" id="kende">Beenden</button></div>
+<div id="druck"></div>
 <footer><div class="wrap"><span class="fname">team baucenter Eggebek · Ausstellung</span><button class="fbtn" id="kedit" hidden>Kontakt bearbeiten</button><button class="fbtn" id="kollegen" hidden>Kollegen</button><button class="fbtn" id="kunde" hidden>Kundenansicht</button><button class="fbtn" id="login" hidden>Anmelden</button></div></footer>
 <script src="config.js"></script>
 <script src="supabase.js"></script>
@@ -383,7 +401,7 @@ const saveFav=()=>{try{localStorage.setItem("merkliste",JSON.stringify([...FAV])
 const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const imgs=it=>Array.isArray(it.bilder)&&it.bilder.length?it.bilder:it.bild?[it.bild]:[];
 // Klick auf ein Foto: groß anzeigen (Karten, Detailansicht, Artikelsuche)
-document.addEventListener("click",e=>{const i=e.target.closest(".pic img,.sbild img");if(!i)return;
+document.addEventListener("click",e=>{const i=e.target.closest(".pic img,.sbild img,.crop img");if(!i)return;
   e.preventDefault();e.stopPropagation();const z=$("zoom");z.querySelector("img").src=i.currentSrc||i.src;z.querySelector("img").alt=i.alt;z.showModal()},true);
 $("zoom").addEventListener("click",()=>$("zoom").close());
 const img=(id,it)=>`<img src="${BILD(id)}" alt="${esc(it.kat+' '+it.nr)}" loading="lazy">`;
@@ -395,7 +413,8 @@ const pic=it=>{const l=imgs(it);
 // neu=true/false setzt das Schild von Hand, sonst automatisch 30 Tage
 const isNew=it=>it.neu??((it.erstellt||it.geaendert||0)>Date.now()-NEW_MS);
 const pos=it=>it.planX!=null?[it.planX,it.planY]:KNOWN[String(it.flaeche||"").trim()];
-const planHTML=p=>`<div class="planbox"><img src="plan.png" alt="Hallenplan"><span class="ring" style="left:${p[0]}%;top:${p[1]}%"></span><span class="pin" style="left:${p[0]}%;top:${p[1]}%"></span></div>`;
+// Ausschnitt in Originalgröße um den Punkt: verkleinert wird die feine Schrift im Plan unscharf
+const planHTML=p=>`<div class="planbox crop" style="--x:${p[0]};--y:${p[1]}"><div class="pl"><img src="plan.png" alt="Hallenplan, antippen für den ganzen Plan"><span class="ring" style="left:${p[0]}%;top:${p[1]}%"></span><span class="pin" style="left:${p[0]}%;top:${p[1]}%"></span></div></div>`;
 
 const fill=(id,label,key)=>{
   const cur=$(id).value;
@@ -456,7 +475,7 @@ const renderHome=()=>{
   $("neu-box").hidden=!neu.length;$("neu-grid").innerHTML=neu.map(mini).join("");
 };
 const show=v=>{view=v;$("home").hidden=v!=="home";$("hero").hidden=$("cat").hidden=v==="home"||v==="such";$("such-v").hidden=v!=="such";$("suche").setAttribute("aria-pressed",v==="such");
-  document.querySelector(".filters").hidden=v==="fav";$("merk").setAttribute("aria-pressed",v==="fav");markTab();};
+  document.querySelector(".filters").hidden=v==="fav";$("merk").setAttribute("aria-pressed",v==="fav");$("etik-alle").hidden=v!=="fav";markTab();};
 const setHero=(t,sub)=>{$("title").textContent=t;$("sub").textContent=sub};
 const setArea=a=>{
   area=a;show("cat");
@@ -481,6 +500,7 @@ const moveInd=()=>{const b=$("tabs").querySelector("[aria-pressed=true]");
 addEventListener("resize",moveInd);document.fonts?.ready.then(moveInd);
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;b.dataset.a?setArea(b.dataset.a):goHome()});
 $("tiles").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)return;if(b.dataset.merk)return goFav();setArea(b.dataset.a);scrollTo({top:0})});
+$("etik-alle").addEventListener("click",()=>{const l=ITEMS.filter(i=>FAV.has(i.id));if(l.length)etiketten(l)});
 $("hfotos").addEventListener("click",e=>{const it=ITEMS.find(i=>i.id===e.target.closest("[data-show]")?.dataset.show);if(it)openDetails(it)});
 $("logo").addEventListener("click",goHome);
 $("merk").addEventListener("click",goFav);
@@ -542,12 +562,20 @@ form.addEventListener("submit",async e=>{
   }finally{$("save").disabled=false}
 });
 
-// Details mit Plan, QR-Code und Anfrage
+// Etiketten für die Ausstellung: 4 Stück (A6 quer) je A4-Seite, mit QR-Code zum Artikel
+const etiketten=list=>{
+  const qr=it=>{try{if(!/^[A-Za-z0-9-]+$/.test(it.id)||!window.qrcode)return"";const q=qrcode(0,"M");q.addData(`${BASE}#artikel-${it.id}`);q.make();return q.createSvgTag({scalable:true,margin:0})}catch{return""}};
+  const z=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:"";
+  $("druck").innerHTML=list.map(it=>`<div class="etk"><div class="ek"><span class="elogo">team</span><span>${esc(it.kat||"")}</span></div>
+    <div class="em"><div><h2>${esc([it.herst,it.nr].filter(Boolean).join(" "))}</h2>${it.info?`<p>${esc(it.info.split("\n")[0])}</p>`:""}
+    <dl>${z("Art.-Nr.",it.art)}${z("Maße",it.format)}${z("Farbe",it.farbe)}${z("Fläche",it.flaeche)}</dl></div><div class="eqr">${qr(it)}<small>Mehr Infos</small></div></div>
+    <div class="ep">${esc(it.preis||"Preis auf Anfrage")}</div></div>`).join("");
+  print()};
+
+// Details mit Plan und Anfrage
 const openDetails=(it,planOnly)=>{
   const p=pos(it);
   const rows=[["Material",it.kat],["Hersteller",it.herst],["Artikelnr.",it.art],["Maße",it.format],["Farbe",it.farbe],["Standort",it.ort],["Fläche",it.flaeche],["Verfügbarkeit",it.lager]].filter(r=>r[1]);
-  const link=/^[A-Za-z0-9-]+$/.test(it.id)?`${BASE}#artikel-${it.id}`:"";
-  let qr="";try{if(link&&window.qrcode){const q=qrcode(0,"M");q.addData(link);q.make();qr=q.createSvgTag({scalable:true,margin:2})}}catch{}
   const name=[it.herst,it.nr].filter(Boolean).join(" ");
   const tel=KONTAKT.telefon,mail=KONTAKT.email;
   const plan=p?`<div class="dsec"><h3>${ic("map")} Hier in der Ausstellung${it.flaeche?` · Fläche ${esc(it.flaeche)}`:""}</h3>${planHTML(p)}</div>`:"";
@@ -560,8 +588,8 @@ const openDetails=(it,planOnly)=>{
     <div class="dsec"><h3>Anfragen</h3>${tel||mail?`<div class="contact">${tel?`<a href="tel:${esc(tel.replace(/[^\d+]/g,""))}">${ic("phone")}${esc(tel)}</a>`:""}${mail?`<a href="mailto:${esc(mail)}?subject=${encodeURIComponent("Anfrage: "+name+(it.art?" (Art. "+it.art+")":""))}">${ic("mail")}${esc(mail)}</a>`:""}</div>
       ${mail?`<a class="btn cta" style="width:100%" href="mailto:${esc(mail)}?subject=${encodeURIComponent("Anfrage: "+name+(it.art?" (Art. "+it.art+")":""))}">Jetzt anfragen</a>`:tel?`<a class="btn cta" style="width:100%" href="tel:${esc(tel.replace(/[^\d+]/g,""))}">Jetzt anrufen</a>`:""}`
       :`<p class="mut">Sprechen Sie uns gern direkt in der Ausstellung an.${canEdit?" (Kontakt unten auf der Seite unter „Kontakt bearbeiten“ eintragen.)":""}</p>`}</div>
-    ${qr?`<div class="dsec intern"><h3>QR-Code für das Schild</h3><div class="qrrow"><div class="qr">${qr}</div><div><p class="mut" style="margin:0 0 8px">Scannen öffnet genau diesen Artikel. Zum Ausdrucken einen Screenshot machen.</p><button class="btn ghost" id="copy" style="width:100%">${ic("link")}Link kopieren</button></div></div></div>`:""}`;
-  $("copy")?.addEventListener("click",async e=>{const t=e.currentTarget.lastChild;try{await navigator.clipboard.writeText(link);t.textContent="Link kopiert"}catch{t.textContent=link}});
+    <div class="dsec intern"><button class="btn ghost" id="etik" style="width:100%">${ic("print")}Etikett drucken</button></div>`;
+  $("etik")?.addEventListener("click",()=>etiketten([it]));
   $("dlg").showModal();$("dlg").scrollTop=0;   // sonst springt das Fenster zum fokussierten „Schließen“ ganz unten
 };
 
