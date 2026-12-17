@@ -221,10 +221,11 @@ footer{margin-top:auto;background:var(--g);color:var(--sub);padding:22px 0;font-
 .stabs button .i{color:var(--lime)}.stabs button[aria-pressed=true]{background:#fff;color:var(--g);border-color:#fff}.stabs button[aria-pressed=true] .i{color:var(--g)}
 .shaus{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--o);border-radius:12px;padding:16px 18px;margin-bottom:14px}
 .shaus b{display:block;font:700 18px var(--head)}.shaus span{color:var(--mut)}.shaus .btn{margin:0;padding:0 18px}
-@media(max-width:600px){.hinfo{max-height:42%}}
+@media(max-width:600px){.hinfo{max-height:42%}.hpin{width:30px;height:30px;font-size:13px}}
 .v3d-bar #haus-close{background:var(--o);border-color:var(--o)}.hinfo{animation:none}
 .hz{display:flex;gap:12px;align-items:center;width:100%;padding:10px 8px;border:0;border-top:1px solid var(--line);background:none;font:600 16px var(--head);color:var(--ink);text-align:left;cursor:pointer}.hz:hover{background:var(--tag)}
-.hz i{flex:none;width:18px;height:18px;border-radius:4px;border:1px solid #0002}.hz small{margin-left:auto;color:var(--mut);font-weight:500}
+.hz i{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0002;display:grid;place-items:center;font:800 13px var(--head);font-style:normal}
+.hpins{position:absolute;inset:0;pointer-events:none;overflow:hidden}.hpin{position:absolute;left:0;top:0;pointer-events:auto;width:36px;height:36px;border-radius:50%;border:3px solid #fff;background:var(--c);color:#1a1f1d;font:800 15px var(--head);box-shadow:0 3px 10px #0005;cursor:pointer}.hpin:hover{border-color:var(--o)}.hz small{margin-left:auto;color:var(--mut);font-weight:500}
 .hzur{border:0;background:none;color:var(--g);font:600 14px var(--head);padding:0;cursor:pointer;margin-bottom:6px}
 .hinfo p{margin:0 0 10px;color:var(--mut)}.hart{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .hart img,.hart .ob{flex:none;width:52px;height:52px;border-radius:6px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.hart div{flex:1;min-width:0}.hart b{display:block;overflow-wrap:anywhere}.hart small{color:var(--mut)}
@@ -770,7 +771,7 @@ const sortiment=()=>{
 let haus=null,HAUS={zonen:{}},HZ=null,hZone=null;
 const hausArt=r=>`<div class="hart">${r.bild?`<img src="${BILD(r.bild)}" alt="" loading="lazy">`:`<span class="ob"></span>`}<div><b>${esc(r.name)}</b><small>${esc([r.nr,r.hersteller,r.preis].filter(Boolean).join(" · "))}</small></div>`;
 const hausInfo=async()=>{const el=$("haus-info");
-  if(!hZone){el.innerHTML=`<h3>Dämmbereiche</h3><p>Bereich antippen – im Haus oder hier in der Liste.</p>`+HZ.map(z=>`<button class="hz" data-z="${z.id}"><i style="background:${z.farbe}"></i>${esc(z.name)}<small>${(HAUS.zonen[z.id]||[]).length} Artikel</small></button>`).join("");return}
+  if(!hZone){el.innerHTML=`<h3>Dämmbereiche</h3><p>Bereich antippen – im Haus oder hier in der Liste.</p>`+HZ.map((z,i)=>`<button class="hz" data-z="${z.id}"><i style="background:${z.farbe}">${i+1}</i>${esc(z.name)}<small>${(HAUS.zonen[z.id]||[]).length} Artikel</small></button>`).join("");return}
   const z=HZ.find(x=>x.id===hZone),ids=HAUS.zonen[z.id]||[];
   el.innerHTML=`<button class="hzur" data-z="">‹ Alle Bereiche</button><h3>${esc(z.name)}</h3><p>${esc(z.info)}</p><div id="haus-arts">${ids.length?"Wird geladen …":`<p>Noch keine Artikel zugeordnet.</p>`}</div>
     ${canEdit?`<div class="hsuch"><input id="haus-q" type="search" placeholder="Dämmartikel hinzufügen: suchen …" aria-label="Dämmartikel zum Hinzufügen suchen" autocomplete="off"><div id="haus-treffer"></div></div>`:""}`;
