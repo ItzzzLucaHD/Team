@@ -22,9 +22,10 @@ export const LOOKS={
     hemi:.15,sun:3,env:.25,bloom:0,glass:.1,exp:.85,dark:false},
 };
 
-export function start({canvas,markers,onSelect,onInside=()=>{},onDoor=()=>{},zaun=[],reduced,look="nacht"}){
+export function start({canvas,markers,onSelect,onInside=()=>{},onDoor=()=>{},zaun=[],reduced,leicht=false,look="nacht"}){
+  reduced||=leicht;   // einfache Grafik: auch ohne Kamerafahrten und Animationen, damit nur wenige Bilder entstehen
   const coarse=matchMedia("(pointer: coarse)").matches;
-  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});
+  const renderer=new T.WebGLRenderer({canvas,antialias:!leicht,powerPreference:"high-performance"});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   renderer.toneMapping=T.ACESFilmicToneMapping;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -164,7 +165,9 @@ export function start({canvas,markers,onSelect,onInside=()=>{},onDoor=()=>{},zau
   const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);composer.setSize(w,h);
     bloom.resolution.set(w/2,h/2);cam.aspect=w/h;cam.updateProjectionMatrix();draw()};
   const ro=new ResizeObserver(resize);ro.observe(canvas);
+  let tLast=0;
   function frame(){raf=0;if(!alive)return;
+    if(leicht&&performance.now()-tLast<66){raf=requestAnimationFrame(frame);return}tLast=performance.now();   // höchstens ~15 Bilder/s: weniger für Citrix zu übertragen
     const t=clock.getElapsedTime(),k=reduced?1:.08;
     if(!inside&&!reduced&&!still&&!ptrs.size&&performance.now()-idle>5000)goal.th+=.0012;
     let busy=false;zh?.userData.doors.forEach(d=>{const z=d.pulled?1:0;if(Math.abs(d.cur-z)>.002){d.cur+=(z-d.cur)*(reduced?1:.15);busy=true}else d.cur=z;d.m.position.x=d.s*(2.05-1.1*d.cur);if(d.pl)d.pl.visible=d.cur<.05});   // Nummer ausblenden, solange die Tür draußen ist
@@ -179,8 +182,7 @@ export function start({canvas,markers,onSelect,onInside=()=>{},onDoor=()=>{},zau
   function draw(){if(!raf&&alive)raf=requestAnimationFrame(frame)}
   // Browser ohne Grafikbeschleunigung (Software-Rendering, z. B. Citrix/Remote-Desktop): gleich sparsam starten und
   // ohne Daueranimation, damit nur bei Bedienung neu gezeichnet (und übertragen) wird
-  const gl=renderer.getContext(),dbg=gl.getExtension("WEBGL_debug_renderer_info");
-  if(/swiftshader|llvmpipe|software|basic render/i.test(dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):"")){still=true;sparen()}
+  if(leicht){still=true;sparen();renderer.shadowMap.enabled=false;renderer.setPixelRatio(.75);resize()}
   setLook(look);resize();place();draw();
 
   return{

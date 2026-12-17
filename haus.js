@@ -21,15 +21,11 @@ const uvMeter=(g,s)=>{const p=g.attributes.position,n=g.attributes.normal,uv=g.a
   for(let i=0;i<uv.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i)),x=p.getX(i),y=p.getY(i),z=p.getZ(i);
     uv.setXY(i,(ax>ay&&ax>az?z:x)*s,(ay>ax&&ay>az?z:y)*s)}return g};
 
-const sparsam=()=>{const gl=document.createElement("canvas").getContext("webgl");if(!gl)return true;
-  const d=gl.getExtension("WEBGL_debug_renderer_info"),n=d?gl.getParameter(d.UNMASKED_RENDERER_WEBGL):"";
-  gl.getExtension("WEBGL_lose_context")?.loseContext();return /swiftshader|llvmpipe|software|basic render/i.test(n)};
-
-export function start({canvas,onPick=()=>{},reduced=false}){
+export function start({canvas,onPick=()=>{},reduced=false,leicht=false}){
+  reduced||=leicht;
   // Ohne Grafikkarte (Citrix/Remote-Desktop rechnet per Software): keine Kantenglättung, Schatten, Umgebungslicht
   // und einfachere Materialien; Kamera springt statt zu fahren, damit nur wenige Bilder gerechnet und übertragen werden
-  const leicht=sparsam();
-  const r=new T.WebGLRenderer({canvas,antialias:!leicht});r.setPixelRatio(leicht?1:Math.min(devicePixelRatio,1.5));
+  const r=new T.WebGLRenderer({canvas,antialias:!leicht});r.setPixelRatio(leicht?.75:Math.min(devicePixelRatio,1.5));
   r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.shadowMap.enabled=!leicht;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;
   const scene=new T.Scene();scene.background=new T.Color("#eef2f0");
   if(!leicht){const pm=new T.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.45;pm.dispose()}
@@ -124,7 +120,8 @@ export function start({canvas,onPick=()=>{},reduced=false}){
     m.emissive.copy(m.userData.c).multiplyScalar(id===sel?.3:id===hov?.18:0)}));   // in der eigenen Farbe aufhellen, Orange würde sie verfälschen
   // Perimeterdämmung liegt im Erdreich: dafür Erde ausblenden
   const erdeZeigen=()=>{const v=sel!=="perimeter";if(erdreich[0].visible!==v){erdreich.forEach(m=>m.visible=v);r.shadowMap.needsUpdate=true}};
-  const frame=()=>{raf=0;if(!alive)return;const k=reduced||leicht?1:.12;let moving=false;
+  let last=0;
+  const frame=()=>{raf=0;if(!alive)return;if(leicht&&performance.now()-last<66){raf=requestAnimationFrame(frame);return}last=performance.now();const k=reduced?1:.12;let moving=false;
     for(const p of ["th","ph","r","y"]){const d=goal[p]-st[p];if(Math.abs(d)>1e-4){st[p]+=d*k;moving=true}}
     place();r.render(scene,cam);pinsSetzen();if(moving)draw()};
   const draw=()=>{if(!raf&&alive)raf=requestAnimationFrame(frame)};

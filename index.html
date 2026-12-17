@@ -208,7 +208,7 @@ footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fname{margi
 .v3d-bar .v3d-filter button[aria-pressed=true]{background:var(--o);border-color:var(--o)}
 .v3d-bar .btns{display:flex;flex-wrap:wrap;gap:8px}
 .v3d-bar button{background:#ffffff14;border:1.5px solid #ffffff40;color:#fff;border-radius:8px;min-height:44px;padding:0 14px;font:600 14px Inter,sans-serif;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
-.v3d-bar button:hover{border-color:var(--lime)}.v3d-bar #v3d-close{background:var(--o);border-color:var(--o)}
+.v3d-bar button:hover{border-color:var(--lime)}.v3d-bar .leicht3d[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#0E3B2C}.v3d-bar #v3d-close{background:var(--o);border-color:var(--o)}
 .v3d-hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#0E3B2Cdd;color:#fff;font-size:13px;padding:8px 14px;border-radius:14px;pointer-events:none;width:max-content;max-width:92vw;text-align:center;animation:fade .4s ease reverse forwards 7s}
 .v3d-load{position:absolute;inset:0;display:grid;place-items:center;font:700 24px var(--head);color:var(--g);}
 .v3d-info{position:absolute;right:max(3vw,16px);top:84px;width:min(340px,calc(100vw - 32px));max-height:calc(100% - 150px);overflow:auto;background:#fff;border-radius:14px;border-top:6px solid var(--o);box-shadow:0 24px 50px -20px #000a;padding:16px;animation:pop .35s var(--ease)}
@@ -276,6 +276,7 @@ footer{margin-top:auto;background:var(--g);color:var(--sub);padding:22px 0;font-
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
 <symbol id="i-eye2" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.2"/><path d="M4 12h16M12 4v16"/></symbol>
 <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8.5V3.5h10v5"/><rect x="3.5" y="8.5" width="17" height="8" rx="1.8"/><path d="M7 14h10v6.5H7z"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12l1-8Z"/></symbol>
 <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 8.9"/><path d="M4.5 4.5v4.4h4.4"/></symbol>
 </defs></svg>
 <header><div class="wrap"><button class="logo" id="logo" aria-label="Zur Startseite">team</button><div class="hbtns"><button class="merk" id="suche" aria-pressed="false" hidden><svg class="i"><use href="#i-search"/></svg><span>Artikelsuche</span></button><button class="merk" id="d3"><svg class="i"><use href="#i-cube"/></svg><span>3D-Ausstellung</span></button><button class="merk" id="merk" aria-pressed="false"><svg class="i"><use href="#i-heart"/></svg><span>Merkliste</span><b id="mcount">0</b></button></div></div></header>
@@ -334,11 +335,11 @@ footer{margin-top:auto;background:var(--g);color:var(--sub);padding:22px 0;font-
   <div class="edit full actions"><button type="button" class="btn ghost" id="kcancel">Abbrechen</button><button class="btn" id="ksave">Speichern</button></div>
 </form></dialog>
 <div class="v3d" id="v3d" hidden><canvas id="c3d" aria-label="3D-Ansicht der Ausstellung"></canvas><div class="v3d-load" id="v3d-load">3D wird geladen …</div>
-<div class="v3d-bar"><h2><svg class="i"><use href="#i-cube"/></svg>3D-Ausstellung</h2><div class="btns"><button id="v3d-raus" hidden><svg class="i"><use href="#i-x"/></svg><span>Zaunhaus verlassen</span></button><button id="v3d-top"><svg class="i"><use href="#i-eye2"/></svg><span>Draufsicht</span></button><button id="v3d-reset"><svg class="i"><use href="#i-reset"/></svg><span>Zurücksetzen</span></button><button id="v3d-close"><svg class="i"><use href="#i-x"/></svg><span>Schließen</span></button></div><div class="v3d-filter" id="v3d-filter" role="group" aria-label="Bereich filtern" hidden></div></div>
+<div class="v3d-bar"><h2><svg class="i"><use href="#i-cube"/></svg>3D-Ausstellung</h2><div class="btns"><button id="v3d-raus" hidden><svg class="i"><use href="#i-x"/></svg><span>Zaunhaus verlassen</span></button><button class="leicht3d" aria-pressed="false" title="Weniger Effekte, ruckelt weniger auf Citrix-PCs"><svg class="i"><use href="#i-bolt"/></svg><span>Einfache Grafik</span></button><button id="v3d-top"><svg class="i"><use href="#i-eye2"/></svg><span>Draufsicht</span></button><button id="v3d-reset"><svg class="i"><use href="#i-reset"/></svg><span>Zurücksetzen</span></button><button id="v3d-close"><svg class="i"><use href="#i-x"/></svg><span>Schließen</span></button></div><div class="v3d-filter" id="v3d-filter" role="group" aria-label="Bereich filtern" hidden></div></div>
 <div class="v3d-info" id="v3d-info" hidden></div>
 <div class="v3d-hint" id="v3d-hint">Ziehen zum Drehen · Zwei Finger oder Rechtsklick zum Verschieben · Zoomen mit Rad oder Pinch · Orange Markierung antippen</div></div>
 <div class="v3d" id="haus" hidden><canvas id="c-haus" aria-label="3D-Haus mit Dämmbereichen"></canvas><div class="v3d-load" id="haus-load">3D wird geladen …</div>
-<div class="v3d-bar"><h2><svg class="i"><use href="#i-home"/></svg>Dämmung am Haus</h2><div class="btns"><button id="haus-reset"><svg class="i"><use href="#i-reset"/></svg><span>Zurücksetzen</span></button><button id="haus-close"><svg class="i"><use href="#i-x"/></svg><span>Schließen</span></button></div></div>
+<div class="v3d-bar"><h2><svg class="i"><use href="#i-home"/></svg>Dämmung am Haus</h2><div class="btns"><button class="leicht3d" aria-pressed="false" title="Weniger Effekte, ruckelt weniger auf Citrix-PCs"><svg class="i"><use href="#i-bolt"/></svg><span>Einfache Grafik</span></button><button id="haus-reset"><svg class="i"><use href="#i-reset"/></svg><span>Zurücksetzen</span></button><button id="haus-close"><svg class="i"><use href="#i-x"/></svg><span>Schließen</span></button></div></div>
 <div class="v3d-info hinfo" id="haus-info"></div>
 <div class="v3d-hint">Ziehen zum Drehen · Zoomen mit Rad oder zwei Fingern · Farbigen Bereich antippen</div></div>
 <dialog id="team-dlg"><form class="art" id="tform">
@@ -670,8 +671,15 @@ kform.addEventListener("submit",async e=>{e.preventDefault();$("ksave").disabled
 let v3=null;
 const hint=()=>(matchMedia("(pointer: coarse)").matches?"Ziehen zum Drehen · Zwei Finger: verschieben & zoomen · Markierung antippen":"Ziehen zum Drehen · Rechtsklick zum Verschieben · Mausrad zum Zoomen · Markierung anklicken")+" · Zaunhaus antippen zum Hineingehen";
 $("v3d-raus").addEventListener("click",()=>{v3?.leave();v3?.reset()});
+// Einfache 3D-Grafik: per Knopf gemerkt, sonst automatisch ohne Grafikkarte (Citrix/Remote-Desktop rechnet per Software)
+const leicht3d=()=>{const v=localStorage.leicht3d;if(v)return v==="1";
+  try{const gl=document.createElement("canvas").getContext("webgl");if(!gl)return true;const d=gl.getExtension("WEBGL_debug_renderer_info"),n=d?gl.getParameter(d.UNMASKED_RENDERER_WEBGL):"";
+    gl.getExtension("WEBGL_lose_context")?.loseContext();return /swiftshader|llvmpipe|software|basic render|warp|citrix|vmware|svga|virtual|remote/i.test(n)}catch{return true}};
+const leichtKnopf=()=>document.querySelectorAll(".leicht3d").forEach(b=>b.setAttribute("aria-pressed",leicht3d()));
+document.querySelectorAll(".leicht3d").forEach(b=>b.onclick=()=>{localStorage.leicht3d=leicht3d()?"0":"1";leichtKnopf();
+  if(!$("v3d").hidden){close3d();open3d()}else if(!$("haus").hidden){closeHaus();openHaus()}});
 const close3d=()=>{v3?.stop();v3=null;$("v3d").hidden=true;document.body.style.overflow=""};
-const open3d=async()=>{
+const open3d=async()=>{leichtKnopf();
   $("v3d").hidden=false;$("v3d-info").hidden=true;$("v3d-load").hidden=false;document.body.style.overflow="hidden";
   // Artikel nach Fläche bzw. Planpunkt gruppieren
   const g=new Map();for(const it of ITEMS){const p=pos(it);if(!p)continue;const k=it.flaeche?"F"+it.flaeche:p.join();
@@ -681,7 +689,7 @@ const open3d=async()=>{
   try{const mod=await import("./rundgang.js");if($("v3d").hidden)return;
     window.__v3=v3=mod.start({canvas:$("c3d"),markers,zaun:ITEMS.filter(i=>i.bereich==="Zäune").map(i=>({...i,nr:String(i.nr||""),bild:imgs(i).length?BILD(imgs(i)[0]):""})),
       onDoor:(ids,offen)=>{const it=ITEMS.find(i=>i.id===ids[0]);if(it)setTimeout(()=>openDetails(it),offen||matchMedia("(prefers-reduced-motion: reduce)").matches?0:700)},
-      onInside:on=>{$("v3d-raus").hidden=!on;const h=$("v3d-hint");h.style.animation="none";void h.offsetWidth;h.style.animation="";$("v3d-hint").textContent=on?"Ziehen zum Umschauen · Mausrad oder zwei Finger: vor und zurück · Griff antippen zum Herausziehen · Karte antippen für Details":hint()},reduced:matchMedia("(prefers-reduced-motion: reduce)").matches,onSelect:m=>{
+      onInside:on=>{$("v3d-raus").hidden=!on;const h=$("v3d-hint");h.style.animation="none";void h.offsetWidth;h.style.animation="";$("v3d-hint").textContent=on?"Ziehen zum Umschauen · Mausrad oder zwei Finger: vor und zurück · Griff antippen zum Herausziehen · Karte antippen für Details":hint()},reduced:matchMedia("(prefers-reduced-motion: reduce)").matches,leicht:leicht3d(),onSelect:m=>{
       $("v3d-info").hidden=!m;if(!m)return;
       $("v3d-info").innerHTML=`<h3>${esc(m.label)}</h3>`+m.ids.map(id=>ITEMS.find(i=>i.id===id)).filter(Boolean).map(it=>`<div class="it"><div><span class="tag">${esc(it.kat)}</span><div class="nr" style="font-size:22px">${esc([it.herst,it.nr].filter(Boolean).join(" "))}</div></div><button class="btn cta" data-show3="${esc(it.id)}">${ic("eye")}Ansehen</button></div>`).join("")}});
     $("v3d-load").hidden=true;
@@ -790,10 +798,10 @@ $("haus-info").addEventListener("click",e=>{const b=e.target.closest("button");i
   else if(b.dataset.dazu)hausSpeichern(hZone,[...(HAUS.zonen[hZone]||[]),b.dataset.dazu]);
   else if(b.dataset.weg)hausSpeichern(hZone,(HAUS.zonen[hZone]||[]).filter(i=>i!==b.dataset.weg))});
 const closeHaus=()=>{haus?.stop();haus=null;$("haus").hidden=true;document.body.style.overflow=""};
-const openHaus=async()=>{$("haus").hidden=false;$("haus-load").hidden=false;$("haus-info").innerHTML="";document.body.style.overflow="hidden";hZone=null;
+const openHaus=async()=>{leichtKnopf();$("haus").hidden=false;$("haus-load").hidden=false;$("haus-info").innerHTML="";document.body.style.overflow="hidden";hZone=null;
   db.doc("einstellungen/daemmhaus").onSnapshot(d=>{HAUS=d.exists?d.data():{zonen:{}};HAUS.zonen??={};if(HZ)hausInfo()},()=>{});
   try{const mod=await import("./haus.js");if($("haus").hidden)return;HZ=mod.ZONEN;
-    haus=mod.start({canvas:$("c-haus"),reduced:matchMedia("(prefers-reduced-motion: reduce)").matches,onPick:z=>{hZone=z;hausInfo()}});
+    haus=mod.start({canvas:$("c-haus"),leicht:leicht3d(),reduced:matchMedia("(prefers-reduced-motion: reduce)").matches,onPick:z=>{hZone=z;hausInfo()}});
     $("haus-load").hidden=true;hausInfo()}
   catch(e){$("haus-load").textContent="3D konnte nicht geladen werden."}};
 $("haus-close").onclick=closeHaus;$("haus-reset").onclick=()=>haus?.reset();
