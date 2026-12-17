@@ -21,18 +21,25 @@ const uvMeter=(g,s)=>{const p=g.attributes.position,n=g.attributes.normal,uv=g.a
   for(let i=0;i<uv.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i)),x=p.getX(i),y=p.getY(i),z=p.getZ(i);
     uv.setXY(i,(ax>ay&&ax>az?z:x)*s,(ay>ax&&ay>az?z:y)*s)}return g};
 
+const sparsam=()=>{const gl=document.createElement("canvas").getContext("webgl");if(!gl)return true;
+  const d=gl.getExtension("WEBGL_debug_renderer_info"),n=d?gl.getParameter(d.UNMASKED_RENDERER_WEBGL):"";
+  gl.getExtension("WEBGL_lose_context")?.loseContext();return /swiftshader|llvmpipe|software|basic render/i.test(n)};
+
 export function start({canvas,onPick=()=>{},reduced=false}){
-  const r=new T.WebGLRenderer({canvas,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,1.5));
-  r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;
+  // Ohne Grafikkarte (Citrix/Remote-Desktop rechnet per Software): keine Kantenglättung, Schatten, Umgebungslicht
+  // und einfachere Materialien; Kamera springt statt zu fahren, damit nur wenige Bilder gerechnet und übertragen werden
+  const leicht=sparsam();
+  const r=new T.WebGLRenderer({canvas,antialias:!leicht});r.setPixelRatio(leicht?1:Math.min(devicePixelRatio,1.5));
+  r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.shadowMap.enabled=!leicht;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;
   const scene=new T.Scene();scene.background=new T.Color("#eef2f0");
-  const pm=new T.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.45;
+  if(!leicht){const pm=new T.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.45;pm.dispose()}
   const cam=new T.PerspectiveCamera(35,1,.1,300);
-  scene.add(new T.HemisphereLight("#ffffff","#9a9a86",1.1));
-  const sun=new T.DirectionalLight("#fff1dc",2.6);sun.position.set(14,22,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  scene.add(new T.HemisphereLight("#ffffff","#9a9a86",leicht?1.9:1.1));
+  const sun=new T.DirectionalLight("#fff1dc",2.6);sun.position.set(14,22,18);sun.castShadow=!leicht;sun.shadow.mapSize.set(2048,2048);
   Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:80});sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;scene.add(sun);
 
   // Oberflächen
-  const M=(o)=>new T.MeshStandardMaterial({roughness:.9,...o});
+  const M=o=>{if(!leicht)return new T.MeshStandardMaterial({roughness:.9,...o});const{roughness,metalness,...l}=o;return new T.MeshLambertMaterial(l)};
   const putz=M({map:tx(256,256,(x,w,h)=>{x.fillStyle="#f3efe6";x.fillRect(0,0,w,h);rausch(x,w,h,5000,.06)})});
   const mauer=M({map:tx(256,256,(x,w,h)=>{x.fillStyle="#e7e0d2";x.fillRect(0,0,w,h);x.strokeStyle="#cfc5b3";x.lineWidth=3;
     for(let j=0;j<4;j++){x.beginPath();x.moveTo(0,j*64);x.lineTo(w,j*64);x.stroke();for(let i=0;i<2;i++){const X=i*128+(j%2)*64;x.beginPath();x.moveTo(X,j*64);x.lineTo(X,j*64+64);x.stroke()}}rausch(x,w,h,2500,.05)})});
@@ -117,7 +124,7 @@ export function start({canvas,onPick=()=>{},reduced=false}){
     m.emissive.copy(m.userData.c).multiplyScalar(id===sel?.3:id===hov?.18:0)}));   // in der eigenen Farbe aufhellen, Orange würde sie verfälschen
   // Perimeterdämmung liegt im Erdreich: dafür Erde ausblenden
   const erdeZeigen=()=>{const v=sel!=="perimeter";if(erdreich[0].visible!==v){erdreich.forEach(m=>m.visible=v);r.shadowMap.needsUpdate=true}};
-  const frame=()=>{raf=0;if(!alive)return;const k=reduced?1:.12;let moving=false;
+  const frame=()=>{raf=0;if(!alive)return;const k=reduced||leicht?1:.12;let moving=false;
     for(const p of ["th","ph","r","y"]){const d=goal[p]-st[p];if(Math.abs(d)>1e-4){st[p]+=d*k;moving=true}}
     place();r.render(scene,cam);pinsSetzen();if(moving)draw()};
   const draw=()=>{if(!raf&&alive)raf=requestAnimationFrame(frame)};
