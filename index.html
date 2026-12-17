@@ -217,6 +217,18 @@ footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fname{margi
 .v3d-info .it .btn{margin:0;padding:0 14px;flex:none}
 @media(max-width:600px){.v3d-bar h2{font-size:20px}.v3d-bar button span{display:none}.v3d-info{top:auto;bottom:60px}}
 footer{margin-top:auto;background:var(--g);color:var(--sub);padding:22px 0;font-size:13px;border-top:6px solid var(--lime)}
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 0}.stabs button{display:inline-flex;gap:8px;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid #ffffff40;background:none;color:#fff;font:600 15px var(--head);cursor:pointer}
+.stabs button .i{color:var(--lime)}.stabs button[aria-pressed=true]{background:#fff;color:var(--g);border-color:#fff}.stabs button[aria-pressed=true] .i{color:var(--g)}
+.shaus{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--o);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.shaus b{display:block;font:700 18px var(--head)}.shaus span{color:var(--mut)}.shaus .btn{margin:0;padding:0 18px}
+@media(max-width:600px){.hinfo{max-height:42%}}
+.v3d-bar #haus-close{background:var(--o);border-color:var(--o)}.hinfo{animation:none}
+.hz{display:flex;gap:12px;align-items:center;width:100%;padding:10px 8px;border:0;border-top:1px solid var(--line);background:none;font:600 16px var(--head);color:var(--ink);text-align:left;cursor:pointer}.hz:hover{background:var(--tag)}
+.hz i{flex:none;width:18px;height:18px;border-radius:4px;border:1px solid #0002}.hz small{margin-left:auto;color:var(--mut);font-weight:500}
+.hzur{border:0;background:none;color:var(--g);font:600 14px var(--head);padding:0;cursor:pointer;margin-bottom:6px}
+.hinfo p{margin:0 0 10px;color:var(--mut)}.hart{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.hart img,.hart .ob{flex:none;width:52px;height:52px;border-radius:6px;object-fit:cover;background:var(--bg);border:1px solid var(--line)}.hart div{flex:1;min-width:0}.hart b{display:block;overflow-wrap:anywhere}.hart small{color:var(--mut)}
+.hart .btn{margin:0;min-width:40px;min-height:40px;padding:0 10px;flex:none}.hsuch{margin-top:14px}.hsuch input{width:100%}
 #druck{display:none}
 @media print{
  @page{size:A4 landscape;margin:0}
@@ -273,8 +285,9 @@ footer{margin-top:auto;background:var(--g);color:var(--sub);padding:22px 0;font-
 <div id="neu-box" hidden><h2>Neu in der Ausstellung</h2><div class="hgrid" id="neu-grid"></div></div></div></section>
 <section class="hero" id="hero"><div class="wrap"><h1 id="title"></h1><p id="sub"></p><button class="merk intern" id="etik-alle" hidden style="margin-top:14px"><svg class="i"><use href="#i-print"/></svg>Etiketten für die Merkliste drucken</button></div></section>
 <div id="such-v" hidden><section class="such"><div class="wrap"><h1>Artikelsuche</h1><p>Unser gesamtes Sortiment – nur für Mitarbeiter sichtbar. Tipp: Ein Klick auf eine Artikelnummer kopiert sie.</p>
+  <div class="stabs" id="s-tabs" role="group" aria-label="Bereich"><button type="button" data-k="" aria-pressed="true">Alle</button><button type="button" data-k="Dämmung" aria-pressed="false"><svg class="i"><use href="#i-wall"/></svg>Dämmung</button></div>
   <div class="sbar"><input id="s-q" type="search" placeholder="Artikelnummer, Bezeichnung, Hersteller …" aria-label="Im Sortiment suchen" autocomplete="off"><button class="btn" id="s-neu" hidden><svg class="i"><use href="#i-plus"/></svg>Artikel hinzufügen</button></div></div></section>
-  <div class="wrap" id="s-main"><p class="count" id="s-count" aria-live="polite"></p><div class="sliste" id="s-liste"></div></div></div>
+  <div class="wrap" id="s-main"><div class="shaus" id="s-haus" hidden><div><b>Dämmung am Haus in 3D</b><span>Sehen, welcher Dämmartikel wohin gehört: Dach, Decke, Wände, Keller.</span></div><button class="btn cta" id="haus-open"><svg class="i"><use href="#i-home"/></svg>3D-Haus öffnen</button></div><p class="count" id="s-count" aria-live="polite"></p><div class="sliste" id="s-liste"></div></div></div>
 <main class="wrap" id="cat">
   <div class="filters">
     <label>Lager<select id="f-lager"></select></label>
@@ -323,6 +336,10 @@ footer{margin-top:auto;background:var(--g);color:var(--sub);padding:22px 0;font-
 <div class="v3d-bar"><h2><svg class="i"><use href="#i-cube"/></svg>3D-Ausstellung</h2><div class="btns"><button id="v3d-raus" hidden><svg class="i"><use href="#i-x"/></svg><span>Zaunhaus verlassen</span></button><button id="v3d-top"><svg class="i"><use href="#i-eye2"/></svg><span>Draufsicht</span></button><button id="v3d-reset"><svg class="i"><use href="#i-reset"/></svg><span>Zurücksetzen</span></button><button id="v3d-close"><svg class="i"><use href="#i-x"/></svg><span>Schließen</span></button></div><div class="v3d-filter" id="v3d-filter" role="group" aria-label="Bereich filtern" hidden></div></div>
 <div class="v3d-info" id="v3d-info" hidden></div>
 <div class="v3d-hint" id="v3d-hint">Ziehen zum Drehen · Zwei Finger oder Rechtsklick zum Verschieben · Zoomen mit Rad oder Pinch · Orange Markierung antippen</div></div>
+<div class="v3d" id="haus" hidden><canvas id="c-haus" aria-label="3D-Haus mit Dämmbereichen"></canvas><div class="v3d-load" id="haus-load">3D wird geladen …</div>
+<div class="v3d-bar"><h2><svg class="i"><use href="#i-home"/></svg>Dämmung am Haus</h2><div class="btns"><button id="haus-reset"><svg class="i"><use href="#i-reset"/></svg><span>Zurücksetzen</span></button><button id="haus-close"><svg class="i"><use href="#i-x"/></svg><span>Schließen</span></button></div></div>
+<div class="v3d-info hinfo" id="haus-info"></div>
+<div class="v3d-hint">Ziehen zum Drehen · Zoomen mit Rad oder zwei Fingern · Farbigen Bereich antippen</div></div>
 <dialog id="team-dlg"><form class="art" id="tform">
   <h2>Kollegen</h2>
   <div class="full tliste" id="tliste" aria-live="polite">Wird geladen …</div>
@@ -692,7 +709,7 @@ const verkleinern=async f=>{try{const b=await createImageBitmap(f),k=Math.min(1,
   c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext("2d").drawImage(b,0,0,c.width,c.height);
   const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return blob?new File([blob],"bild.jpg",{type:"image/jpeg"}):f}catch{return f}};
 const sortiment=()=>{
-  const MAX=100,S=new Map();let nr=0,offen=null,bildWeg=false;
+  const MAX=100,S=new Map();let nr=0,offen=null,bildWeg=false,reiter="";
   const kopie=v=>v?`<button type="button" class="kopie" data-kopie="${esc(v)}" title="Klicken zum Kopieren">${esc(v)}</button>`:"";
   const zeile=r=>`<div class="sz">${r.bild?`<a class="sbild" href="${BILD(r.bild)}" target="_blank" rel="noopener"><img src="${BILD(r.bild)}" alt="Bild: ${esc(r.name)}" loading="lazy"></a>`:`<span class="sbild leer">${ic("img")}</span>`}
     <div class="sin"><span class="snr">${r.nr?kopie(r.nr):esc(r.varianten?.length?r.varianten.length+(r.varianten.length>1?" Varianten":" Variante"):"–")}</span><b>${esc(r.name)}</b><span class="pr">${esc(r.preis||"")}</span>${r.hersteller||r.kategorie||r.notiz?`<small>${esc([r.hersteller,r.kategorie,r.notiz].filter(Boolean).join(" · "))}</small>`:""}${r.varianten?.length?`<span class="svs">${r.varianten.map(v=>`<b>${esc(v.bez||"–")}</b><span class="snr">${kopie(v.nr)}</span><span class="pr">${esc(v.preis||"")}</span>`).join("")}</span>`:""}</div>
@@ -700,19 +717,23 @@ const sortiment=()=>{
   const suchen=async()=>{const n=++nr,w=$("s-q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     let q=sb.from("sortiment").select("*",{count:"exact"}).order("name").limit(MAX);
     w.forEach(x=>q=q.ilike("suche",`%${x.replace(/[\\%_]/g,"\\$&")}%`));
+    if(reiter)q=q.eq("kategorie",reiter);
     const {data,error,count}=await q;if(n!==nr)return;
     if(error){$("s-count").textContent="Die Suche hat nicht geklappt. Bitte erneut versuchen.";return}
     S.clear();data.forEach(r=>S.set(r.id,r));
     $("s-count").textContent=count?`${count} Artikel`+(count>MAX?` – die ersten ${MAX} werden gezeigt, bitte genauer suchen`:""):w.length?"Nichts gefunden.":"Noch keine Artikel eingetragen.";
     $("s-liste").innerHTML=data.map(zeile).join("")};
   let t;$("s-q").addEventListener("input",()=>{clearTimeout(t);t=setTimeout(suchen,250)});
+  $("s-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;reiter=b.dataset.k;
+    $("s-tabs").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("s-haus").hidden=reiter!=="Dämmung";suchen()});
+  $("haus-open").onclick=openHaus;
   $("suche").hidden=false;$("suche").onclick=()=>{if(view==="such")return goHome();show("such");scrollTo({top:0});suchen();$("s-q").focus()};
   $("s-liste").addEventListener("click",async e=>{const k=e.target.closest("[data-kopie]");if(!k)return;
     try{await navigator.clipboard.writeText(k.dataset.kopie);toast(`${k.dataset.kopie} kopiert`)}catch{toast("Kopieren hat nicht geklappt")}});
   if(!canEdit)return;
   const f=$("sform"),vorschau=id=>{$("s-bild-vor").hidden=!id;$("s-bild-weg").hidden=!id;if(id)$("s-bild-vor").src=id.startsWith("blob:")?id:BILD(id)};
   const oeffnen=r=>{offen=r;bildWeg=false;f.reset();$("s-msg").textContent="";$("s-titel").textContent=r?"Artikel bearbeiten":"Artikel hinzufügen";
-    $("s-weg").hidden=!r;if(r)for(const k of ["nr","name","hersteller","kategorie","preis","notiz"])f[k].value=r[k]||"";
+    $("s-weg").hidden=!r;if(r)for(const k of ["nr","name","hersteller","kategorie","preis","notiz"])f[k].value=r[k]||"";else f.kategorie.value=reiter;
     vorschau(r?.bild);$("s-var").innerHTML="";(r?.varianten||[]).forEach(variante);$("s-dlg").showModal();
     // Auswahllisten mit allen schon benutzten Herstellern und Kategorien füllen
     sb.from("sortiment_werte").select("feld,wert").order("wert").then(({data})=>{if(data)for(const k of ["hersteller","kategorie"])
@@ -744,6 +765,38 @@ const sortiment=()=>{
     const {error}=await sb.from("sortiment").delete().eq("id",offen.id);if(error)return fehler("Löschen hat nicht geklappt: "+error.message);
     if(offen.bild)assets.delete(offen.bild).catch(()=>{});$("s-weg").disabled=false;$("s-dlg").close();suchen()};
 };
+
+// 3D-Haus Dämmung: Bereiche mit Artikeln aus dem Sortiment (gespeichert in einstellungen/daemmhaus, ändern nur Admins)
+let haus=null,HAUS={zonen:{}},HZ=null,hZone=null;
+const hausArt=r=>`<div class="hart">${r.bild?`<img src="${BILD(r.bild)}" alt="" loading="lazy">`:`<span class="ob"></span>`}<div><b>${esc(r.name)}</b><small>${esc([r.nr,r.hersteller,r.preis].filter(Boolean).join(" · "))}</small></div>`;
+const hausInfo=async()=>{const el=$("haus-info");
+  if(!hZone){el.innerHTML=`<h3>Dämmbereiche</h3><p>Bereich antippen – im Haus oder hier in der Liste.</p>`+HZ.map(z=>`<button class="hz" data-z="${z.id}"><i style="background:${z.farbe}"></i>${esc(z.name)}<small>${(HAUS.zonen[z.id]||[]).length} Artikel</small></button>`).join("");return}
+  const z=HZ.find(x=>x.id===hZone),ids=HAUS.zonen[z.id]||[];
+  el.innerHTML=`<button class="hzur" data-z="">‹ Alle Bereiche</button><h3>${esc(z.name)}</h3><p>${esc(z.info)}</p><div id="haus-arts">${ids.length?"Wird geladen …":`<p>Noch keine Artikel zugeordnet.</p>`}</div>
+    ${canEdit?`<div class="hsuch"><input id="haus-q" type="search" placeholder="Dämmartikel hinzufügen: suchen …" aria-label="Dämmartikel zum Hinzufügen suchen" autocomplete="off"><div id="haus-treffer"></div></div>`:""}`;
+  if(ids.length){const {data}=await sb.from("sortiment").select("id,nr,name,hersteller,preis,bild").in("id",ids);if(hZone!==z.id)return;
+    const m=new Map((data||[]).map(r=>[r.id,r]));
+    $("haus-arts").innerHTML=ids.filter(i=>m.has(i)).map(i=>hausArt(m.get(i))+(canEdit?`<button class="btn ghost" data-weg="${esc(i)}" aria-label="Aus diesem Bereich entfernen">${ic("x")}</button>`:"")+`</div>`).join("")}
+  let t,nr=0;$("haus-q")?.addEventListener("input",e=>{clearTimeout(t);t=setTimeout(async()=>{const n=++nr,w=e.target.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let q=sb.from("sortiment").select("id,nr,name,hersteller,preis,bild").eq("kategorie","Dämmung").order("name").limit(8);
+    w.forEach(x=>q=q.ilike("suche",`%${x.replace(/[\\%_]/g,"\\$&")}%`));const {data}=await q;if(n!==nr)return;
+    $("haus-treffer").innerHTML=(data||[]).filter(r=>!ids.includes(r.id)).map(r=>hausArt(r)+`<button class="btn" data-dazu="${esc(r.id)}" aria-label="Zu ${esc(z.name)} hinzufügen">${ic("plus")}</button></div>`).join("")||`<p>Nichts gefunden. Nur Artikel aus dem Reiter „Dämmung“ erscheinen hier.</p>`},250)});
+  $("haus-q")?.dispatchEvent(new Event("input"))};
+const hausSpeichern=async(z,ids)=>{const alt=HAUS.zonen[z];HAUS.zonen[z]=ids;hausInfo();
+  try{await db.doc("einstellungen/daemmhaus").set(HAUS)}catch(e){HAUS.zonen[z]=alt;hausInfo();toast("Speichern hat nicht geklappt")}};
+$("haus-info").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if("z" in b.dataset){hZone=b.dataset.z||null;haus?.pick(hZone);hausInfo()}
+  else if(b.dataset.dazu)hausSpeichern(hZone,[...(HAUS.zonen[hZone]||[]),b.dataset.dazu]);
+  else if(b.dataset.weg)hausSpeichern(hZone,(HAUS.zonen[hZone]||[]).filter(i=>i!==b.dataset.weg))});
+const closeHaus=()=>{haus?.stop();haus=null;$("haus").hidden=true;document.body.style.overflow=""};
+const openHaus=async()=>{$("haus").hidden=false;$("haus-load").hidden=false;$("haus-info").innerHTML="";document.body.style.overflow="hidden";hZone=null;
+  db.doc("einstellungen/daemmhaus").onSnapshot(d=>{HAUS=d.exists?d.data():{zonen:{}};HAUS.zonen??={};if(HZ)hausInfo()},()=>{});
+  try{const mod=await import("./haus.js");if($("haus").hidden)return;HZ=mod.ZONEN;
+    haus=mod.start({canvas:$("c-haus"),reduced:matchMedia("(prefers-reduced-motion: reduce)").matches,onPick:z=>{hZone=z;hausInfo()}});
+    $("haus-load").hidden=true;hausInfo()}
+  catch(e){$("haus-load").textContent="3D konnte nicht geladen werden."}};
+$("haus-close").onclick=closeHaus;$("haus-reset").onclick=()=>haus?.reset();
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("haus").hidden&&!document.querySelector("dialog[open]"))closeHaus()});
 
 // Daten laden
 const note=t=>{$("note").hidden=!t;$("note").textContent=t||""};
