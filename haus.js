@@ -25,7 +25,7 @@ export function start({canvas,onPick=()=>{},reduced=false,leicht=false}){
   reduced||=leicht;
   // Ohne Grafikkarte (Citrix/Remote-Desktop rechnet per Software): keine Kantenglättung, Schatten, Umgebungslicht
   // und einfachere Materialien; Kamera springt statt zu fahren, damit nur wenige Bilder gerechnet und übertragen werden
-  const r=new T.WebGLRenderer({canvas,antialias:!leicht});r.setPixelRatio(leicht?.75:Math.min(devicePixelRatio,1.5));
+  const r=new T.WebGLRenderer({canvas,antialias:!leicht});r.setPixelRatio(leicht?1:Math.min(devicePixelRatio,1.5));
   r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.shadowMap.enabled=!leicht;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;
   const scene=new T.Scene();scene.background=new T.Color("#eef2f0");
   if(!leicht){const pm=new T.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.45;pm.dispose()}
@@ -123,6 +123,7 @@ export function start({canvas,onPick=()=>{},reduced=false,leicht=false}){
   let last=0;
   const frame=()=>{raf=0;if(!alive)return;if(leicht&&performance.now()-last<66){raf=requestAnimationFrame(frame);return}last=performance.now();const k=reduced?1:.12;let moving=false;
     for(const p of ["th","ph","r","y"]){const d=goal[p]-st[p];if(Math.abs(d)>1e-4){st[p]+=d*k;moving=true}}
+    if(leicht){const lo=performance.now()-tIn<300,pr=lo?.4:1;if(r.getPixelRatio()!==pr)r.setPixelRatio(pr);if(lo){clearTimeout(scharf);scharf=setTimeout(draw,350)}}
     place();r.render(scene,cam);pinsSetzen();if(moving)draw()};
   const draw=()=>{if(!raf&&alive)raf=requestAnimationFrame(frame)};
   const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;if(first){st.r=goal.r=R0();first=false}
@@ -133,6 +134,8 @@ export function start({canvas,onPick=()=>{},reduced=false,leicht=false}){
     return ray.intersectObjects(scene.children,true).find(h=>h.object.userData.zone)?.object.userData.zone??null};
   const ptrs=new Map();let moved=0,pinch=0;
   canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0});
+  // Einfache Grafik: beim Ziehen/Zoomen grob zeichnen (Auflösung kostet am meisten), danach ein scharfes Bild
+  let tIn=0,scharf=0;const anfassen=()=>{tIn=performance.now()};canvas.addEventListener("pointermove",()=>{if(ptrs.size)anfassen()});canvas.addEventListener("wheel",anfassen);
   canvas.addEventListener("pointermove",e=>{const p=ptrs.get(e.pointerId);
     if(!p){const z=hit(e);if(z!==hov){hov=z;canvas.style.cursor=z?"pointer":"";paint();draw()}return}
     const mx=e.clientX-p[0],my=e.clientY-p[1];ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(mx)+Math.abs(my);

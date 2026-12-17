@@ -141,6 +141,8 @@ export function start({canvas,markers,onSelect,onInside=()=>{},onDoor=()=>{},zau
     clamp();draw()};
   const up=e=>{ptrs.delete(e.pointerId);idle=performance.now();if(ptrs.size===0){if(moved<6&&mode!=="two")pick(e);mode=null;last=null}else{const p=[...ptrs.values()][0];mode="rot";last={...p}}};
   const wheel=e=>{e.preventDefault();idle=performance.now();if(inside)walk(-e.deltaY*.0015);else goal.r*=Math.exp(e.deltaY*.0012);clamp();draw()};
+  // Einfache Grafik: beim Ziehen/Zoomen grob zeichnen (Auflösung kostet am meisten), danach ein scharfes Bild
+  let tIn=0,scharf=0;const anfassen=()=>{tIn=performance.now()};canvas.addEventListener("pointermove",()=>{if(ptrs.size)anfassen()});canvas.addEventListener("wheel",anfassen);
   canvas.addEventListener("pointerdown",down);canvas.addEventListener("pointermove",move);
   canvas.addEventListener("pointerup",up);canvas.addEventListener("pointercancel",up);
   canvas.addEventListener("wheel",wheel,{passive:false});canvas.addEventListener("contextmenu",e=>e.preventDefault());
@@ -175,6 +177,7 @@ export function start({canvas,markers,onSelect,onInside=()=>{},onDoor=()=>{},zau
     st.th+=(goal.th-st.th)*k;st.ph+=(goal.ph-st.ph)*k;st.r+=(goal.r-st.r)*k;tgt.lerp(goal.t,k);
     if(!reduced&&!still)pins.forEach(p=>{const u=p.userData,f=(t*.8+u.phase)%1,s=1+f*u.rk;u.ring.scale.set(s,s,1);
       u.ring.material.opacity=1-f;u.mini.rotation.y=Math.sin(t*.6+u.phase)*.25});
+    if(leicht){const lo=performance.now()-tIn<300,pr=lo?.4:1;if(renderer.getPixelRatio()!==pr)renderer.setPixelRatio(pr);if(lo){clearTimeout(scharf);scharf=setTimeout(draw,350)}}
     place();if(bloom.enabled)composer.render();else renderer.render(scene,cam);
     if(!lowQ&&++fN===30)fT=performance.now();       // nach Anlauf 60 Bilder messen; unter ~40 fps: einfachere Darstellung
     if(!lowQ&&fN===90&&(performance.now()-fT)/60>25)sparen()
@@ -182,7 +185,7 @@ export function start({canvas,markers,onSelect,onInside=()=>{},onDoor=()=>{},zau
   function draw(){if(!raf&&alive)raf=requestAnimationFrame(frame)}
   // Browser ohne Grafikbeschleunigung (Software-Rendering, z. B. Citrix/Remote-Desktop): gleich sparsam starten und
   // ohne Daueranimation, damit nur bei Bedienung neu gezeichnet (und übertragen) wird
-  if(leicht){still=true;sparen();renderer.shadowMap.enabled=false;renderer.setPixelRatio(.75);resize()}
+  if(leicht){still=true;sparen();renderer.shadowMap.enabled=false}
   setLook(look);resize();place();draw();
 
   return{
