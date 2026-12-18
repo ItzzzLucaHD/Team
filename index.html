@@ -832,7 +832,8 @@ const note=t=>{$("note").hidden=!t;$("note").textContent=t||""};
       $("psave").disabled=true;$("pmsg").textContent="Wird gespeichert …";
       const {error}=await sb.functions.invoke("nutzer",{body:{aktion:"eigenes_passwort",passwort:f.pw.value}});
       if(error){$("psave").disabled=false;$("pmsg").textContent=(await error.context?.json?.().catch(()=>null))?.fehler||"Speichern fehlgeschlagen.";return}
-      await sb.auth.refreshSession().catch(()=>{});location.reload()};
+      // Das neue Passwort beendet alle Sitzungen: gleich damit neu anmelden, sonst sieht man ohne gültige Anmeldung keine Artikel
+      const {error:e2}=await sb.auth.signInWithPassword({email:session.user.email,password:f.pw.value});if(e2)await sb.auth.signOut({scope:"local"});location.reload()};
     return}
   const user=await claude.use("user");
   // Kundenansicht: Seite ohne Bearbeiten- und Mitarbeiter-Knöpfe, bis „Beenden“ (gilt nur in diesem Tab)
@@ -851,7 +852,10 @@ const note=t=>{$("note").hidden=!t;$("note").textContent=t||""};
     if(!snap.metadata.fromCache){clearTimeout(timer);note("")}
     render();
     if(!hashDone&&!snap.metadata.fromCache){hashDone=true;fromHash()}
-  },err=>{clearTimeout(timer);note(err.code==="revoked"?"":"Die Artikel konnten nicht geladen werden.")});
+  },async err=>{clearTimeout(timer);
+    // Anmeldung abgelaufen oder beendet (z. B. Passwort geändert): abmelden, dann erscheint das Anmeldefenster
+    if(/^PGRST30/.test(err.code||"")||/jwt|session/i.test(err.message||"")){await sb.auth.signOut({scope:"local"});location.reload();return}
+    note(err.code==="revoked"?"":"Die Artikel konnten nicht geladen werden.")});
 })();
 }
 </script>
